@@ -1350,8 +1350,33 @@ input:focus-visible {
   }
 }
 
-/* Small tablet / large phone: stack, search first, info last */
+/* Narrow windows / small tablet: keep the 3-column rail (slimmer) so the
+   assistant and the two trust cards stay pinned at the top while scrolling */
 @media (max-width: 980px) {
+  .layout {
+    grid-template-columns: 198px minmax(0, 1fr) 210px;
+    gap: 16px;
+  }
+
+  .assistant-panel {
+    padding: 20px 18px;
+  }
+
+  .trust-card {
+    padding: 18px;
+  }
+
+  .search-card {
+    padding: 26px 20px 30px;
+  }
+
+  .brand-logo {
+    height: 46px;
+  }
+}
+
+/* Large phone: stack, search first, info last */
+@media (max-width: 879px) {
   .layout,
   [dir="rtl"] .layout {
     grid-template-columns: 1fr;
