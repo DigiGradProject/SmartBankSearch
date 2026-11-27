@@ -13,6 +13,7 @@ from services.rag.confidence import compute_confidence
 from services.rag.explainability import build_explain_payload
 from services.rag.metrics import LLM_LATENCY, RERANK_LATENCY, RETRIEVE_LATENCY, SEMANTIC_CACHE_HITS
 from services.rag.query_planner import QueryPlan, plan_query
+from services.rag.relevance_gate import assess_evidence
 from services.rag.response_formatter import format_structured_sections, wrap_plain_answer
 from services.rag.self_eval import STRICT_REGEN_HINT, evaluate_answer
 from services.rag.semantic_cache import SemanticCache
@@ -500,6 +501,40 @@ class Orchestrator:
                 )
             )
 
+        # Relevance gate (last step before generation): retrieval always returns
+        # its nearest chunks, so a question about another bank ("Banque Misr",
+        # "CIB" — the index is NBE-only) or a nonsense entity ("hamada cash",
+        # matched on "cash") used to be answered from unrelated pages. Abstain
+        # here unless the evidence actually contains the query's topic words.
+        verdict = assess_evidence(retrieval.original_query or retrieval.query, retrieval.chunks)
+        if not verdict.relevant:
+            logger.info(
+                "search_relevance_rejected",
+                reason=verdict.reason,
+                coverage=round(verdict.coverage, 3),
+                missing=list(verdict.missing),
+                other_bank=verdict.other_bank,
+                intent=retrieval.intent,
+            )
+            return _finalize(
+                SearchResponse(
+                    answer=None,
+                    confidence=retrieval.confidence,
+                    confidence_reason=retrieval.confidence_reason,
+                    citations=[],
+                    answered=False,
+                    language=retrieval.language,  # type: ignore[arg-type]
+                    abstention_reason=verdict.abstention_reason,
+                    suggestions=suggestions,
+                    guidance=self._guidance_message(
+                        retrieval.query,
+                        retrieval.language,
+                        suggestions,
+                        verdict.abstention_reason,
+                    ),
+                )
+            )
+
         t_llm = time.perf_counter()
         answer, llm_confidence = await self.llm_service.generate_answer(
             retrieval.query,
@@ -619,6 +654,28 @@ class Orchestrator:
         special = rate_guidance(query, language)
         if special:
             return special
+        if abstention_reason in {"off_topic_query", "out_of_scope_bank"}:
+            out_of_scope = abstention_reason == "out_of_scope_bank"
+            if language == "ar":
+                if out_of_scope:
+                    return (
+                        "الفهرس يغطي صفحات البنك الأهلي المصري فقط، ولا تتوفر بيانات "
+                        "عن بنوك أخرى. جرّب السؤال عن منتجات البنك الأهلي المصري وخدماته."
+                    )
+                return (
+                    "لم نجد في محتوى البنك الأهلي المصري المفهرس ما يتعلق بهذا السؤال، "
+                    "لذلك لا توجد إجابة موثقة."
+                )
+            if out_of_scope:
+                return (
+                    "This index covers National Bank of Egypt pages only, so questions "
+                    "about other banks cannot be answered. Try asking about NBE products "
+                    "and services."
+                )
+            return (
+                "Nothing in the indexed NBE content is about this question, so there is "
+                "no verified answer to show."
+            )
         if language == "ar":
             if suggestions:
                 return "لم نجد إجابة مؤكدة من المحتوى المفهرس، وهذه روابط/مواضيع قريبة قد تفيدك:"

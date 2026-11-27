@@ -78,6 +78,13 @@ class Settings(BaseSettings):
     # off-topic page saturating the reranker and crowding out the true source).
     citation_category_gap: float = 0.30
     max_citations: int = 3
+    # Answer relevance gate (services/rag/relevance_gate.py): retrieval always
+    # returns *some* page, so generation must first check that the query's
+    # topic words exist in the evidence. Off-topic/other-bank queries ("CIB",
+    # "hamada cash") abstain with "no answer found" instead of answering from
+    # whichever NBE page shared a word with them.
+    answer_relevance_gate_enabled: bool = True
+    answer_min_term_coverage: float = 0.6
 
     ollama_base_url: str = "http://localhost:11434"
     # Tier 1: fast/cheap Arabic-capable default

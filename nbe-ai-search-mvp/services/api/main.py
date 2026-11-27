@@ -80,7 +80,7 @@ def _log_traditional_event(request: SearchRequest, outcome, total_ms: float) -> 
                 "source_urls": [r.url for r in outcome.results[:10]],
                 "result_count": outcome.total,
                 "answered": bool(outcome.results),
-                "abstention_reason": None if outcome.results else "no_keyword_matches",
+                "abstention_reason": None if outcome.results else (outcome.abstention_reason or "no_keyword_matches"),
                 "models": {"embedding": "none", "reranker": "none", "llm": "none"},
             }
         )
@@ -120,7 +120,10 @@ def _log_hybrid_event(request: SearchRequest, outcome, total_ms: float) -> None:
                 "source_urls": [r.url for r in outcome.results[:10]],
                 "result_count": outcome.total,
                 "answered": answered,
-                "abstention_reason": None if outcome.answer else ("insufficient_context" if outcome.results else "no_hybrid_matches"),
+                "abstention_reason": None if outcome.answer else (
+                    outcome.abstention_reason
+                    or ("insufficient_context" if outcome.results else "no_hybrid_matches")
+                ),
                 "latency_ms": {
                     "retrieval": round(outcome.retrieval_ms or 0.0, 1),
                     "generation": round(outcome.generation_ms or 0.0, 1),
@@ -185,22 +188,29 @@ async def search(request: SearchRequest) -> SearchResponse:
         suggestions = build_autocomplete(
             request.query, request.language, limit=5, catalog_only=True
         )
-        guidance = (
-            None
-            if outcome.results
-            else (
-                "لم نجد نتائج مطابقة. جرّب كلمات مفتاحية أقل أو مختلفة."
-                if outcome.language == "ar"
-                else "No matching pages found. Try fewer or different keywords."
-            )
-        )
         abstention = None
         if not outcome.results:
-            abstention = (
-                "keyword_index_unavailable"
-                if not outcome.bm25_available
-                else "no_keyword_matches"
-            )
+            if outcome.abstention_reason:
+                # BM25 matched pages that do not answer the query (another
+                # bank, or one shared generic word) — say so instead of
+                # presenting keyword noise.
+                abstention = outcome.abstention_reason
+            elif not outcome.bm25_available:
+                abstention = "keyword_index_unavailable"
+            else:
+                abstention = "no_keyword_matches"
+        guidance = None
+        if not outcome.results:
+            if abstention in {"off_topic_query", "out_of_scope_bank"}:
+                guidance = orchestrator._guidance_message(
+                    request.query, outcome.language, suggestions, abstention
+                )
+            else:
+                guidance = (
+                    "لم نجد نتائج مطابقة. جرّب كلمات مفتاحية أقل أو مختلفة."
+                    if outcome.language == "ar"
+                    else "No matching pages found. Try fewer or different keywords."
+                )
         response = SearchResponse(
             answer=None,
             confidence=1.0 if outcome.results else 0.0,
@@ -233,7 +243,11 @@ async def search(request: SearchRequest) -> SearchResponse:
             request.query, request.language, limit=5, catalog_only=False
         )
         abstention = None
-        if not outcome.results:
+        if outcome.relevance_rejected:
+            # The query names something the index cannot cover, or only matched
+            # a shared word: no answer, and the unrelated pages are withheld.
+            abstention = outcome.abstention_reason or "off_topic_query"
+        elif not outcome.results:
             abstention = (
                 "hybrid_index_unavailable"
                 if not outcome.bm25_available and not outcome.dense_candidates
@@ -247,6 +261,10 @@ async def search(request: SearchRequest) -> SearchResponse:
         # the answer card / reason speak; otherwise the no-results message.
         if outcome.answer:
             guidance = None
+        elif abstention in {"off_topic_query", "out_of_scope_bank"}:
+            guidance = orchestrator._guidance_message(
+                request.query, outcome.language, suggestions, abstention
+            )
         elif abstention == "insufficient_context":
             guidance = (
                 "لم نجد محتوى كافياً في الصفحات المسترجعة للإجابة، لكن هذه أفضل الصفحات المطابقة:"

@@ -35,6 +35,7 @@ from ingestion.embedding.vector_store import RetrievedChunk, VectorStore
 from ingestion.lexical.bm25_index import BM25Index, IndexedChunk, get_bm25_index
 from services.context_builder.builder import BuiltContext, ContextBuilder
 from services.llm_service.llm import LLMService
+from services.rag.relevance_gate import assess_evidence
 from services.rag.response_formatter import wrap_plain_answer
 from services.search_service.keyword_rank import (
     extract_query_terms,
@@ -106,6 +107,11 @@ class HybridPagesOutcome:
     # True only when generation itself threw (context build / LLM client);
     # LLM refusals (insufficient evidence) are NOT errors.
     generation_error: bool = False
+    # The query is about something this index cannot cover (another bank) or
+    # only matched a shared word ("hamada cash"): no answer is generated and
+    # the unrelated page list is withheld, with this reason surfaced to the UI.
+    relevance_rejected: bool = False
+    abstention_reason: str | None = None
     # Top normalized page chunks feeding the grounded context (internal only,
     # never serialized to the API response).
     context_chunks: list[RetrievedChunk] = field(default_factory=list, repr=False)
@@ -572,6 +578,34 @@ class HybridPageSearchService:
             # No retrieval evidence (or a pagination page): answers are only
             # generated for the first page of results.
             return outcome
+
+        # Relevance gate: retrieval always returns *something*, so before the
+        # LLM sees it, require the query's topic words to exist in the evidence.
+        # "Banque Misr"/"CIB" (NBE-only index) and "hamada cash" (matched the
+        # word "cash") otherwise produced a confident answer from pages that
+        # are not about the question.
+        verdict = assess_evidence(query, outcome.context_chunks)
+        if not verdict.relevant:
+            logger.info(
+                "hybrid_answer_relevance_rejected",
+                reason=verdict.reason,
+                coverage=round(verdict.coverage, 3),
+                missing=list(verdict.missing),
+                other_bank=verdict.other_bank,
+            )
+            return replace(
+                outcome,
+                results=[],
+                total=0,
+                answer=None,
+                citations=[],
+                answer_confidence=0.0,
+                generation_error=False,
+                relevance_rejected=True,
+                abstention_reason=verdict.abstention_reason,
+                generation_ms=None,
+                total_ms=round((time.perf_counter() - t_total) * 1000.0, 1),
+            )
 
         t_gen = time.perf_counter()
         try:

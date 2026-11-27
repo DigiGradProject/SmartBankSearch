@@ -592,7 +592,12 @@ def test_hybrid_prompt_override_scoped_and_restored():
             return "### Answer\n\nUS DOLLAR — Buy 50.87 / Sell 50.97\n- EURO — Buy 59.37 / Sell 59.69\n\n### Last Updated\n\n20 August 2026", 0.78
 
     capturing = _CapturingLLM()
-    svc = _rag_service(llm=capturing)
+    # Evidence must mention the query's topic — the relevance gate (see
+    # services/rag/relevance_gate.py) refuses to generate from unrelated pages.
+    svc = _rag_service(
+        llm=capturing,
+        dense=[_dense("fx", "Exchange rates", 0.9, "exchange rates table for all currencies")],
+    )
     outcome = asyncio.run(svc.search_with_answer("exchange rates", "en", limit=5))
     assert outcome.answer and "EURO" in outcome.answer
     assert "### Source" not in outcome.answer

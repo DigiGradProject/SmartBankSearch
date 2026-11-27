@@ -309,6 +309,7 @@ export default function App() {
   const [hybridNoResults, setHybridNoResults] = useState(false);
   // Hybrid RAG: grounded answer + citations rendered ABOVE the ranked pages.
   const [hybridAnswer, setHybridAnswer] = useState<string | null>(null);
+  const [hybridGuidance, setHybridGuidance] = useState<string | null>(null);
   const [hybridCitations, setHybridCitations] = useState<Citation[]>([]);
   const [hybridConfidence, setHybridConfidence] = useState(0);
   const blurTimeoutRef = useRef<number | null>(null);
@@ -371,6 +372,7 @@ export default function App() {
     setHybridTotal(0);
     setHybridNoResults(false);
     setHybridAnswer(null);
+    setHybridGuidance(null);
     setHybridCitations([]);
     setHybridConfidence(0);
     setError(null);
@@ -441,6 +443,7 @@ export default function App() {
     setHybridTotal(0);
     setHybridNoResults(false);
     setHybridAnswer(null);
+    setHybridGuidance(null);
     setHybridCitations([]);
     setHybridConfidence(0);
     setFeedbackSent(null);
@@ -473,6 +476,7 @@ export default function App() {
         setHybridNoResults((payload.results ?? []).length === 0);
         // Grounded answer (Hybrid RAG) — shown first, above the ranked list.
         setHybridAnswer(payload.answer ?? null);
+        setHybridGuidance(payload.guidance ?? null);
         setHybridCitations(payload.citations ?? []);
         setHybridConfidence(payload.answer ? payload.confidence : 0);
       } else {
@@ -1049,9 +1053,10 @@ export default function App() {
                   <div className="state-copy">
                     <strong>{ar ? "لا توجد نتائج مطابقة" : "No matching pages"}</strong>
                     <p>
-                      {ar
-                        ? "جرّب كلمات مفتاحية أقل أو مختلفة، أو استخدم البحث الذكي."
-                        : "Try fewer or different keywords, or use AI Search."}
+                      {hybridGuidance ||
+                        (ar
+                          ? "جرّب كلمات مفتاحية أقل أو مختلفة، أو استخدم البحث الذكي."
+                          : "Try fewer or different keywords, or use AI Search.")}
                     </p>
                   </div>
                 </div>
@@ -1172,7 +1177,7 @@ export default function App() {
                           ? "جرّب أحد الاقتراحات التالية أو أعد صياغة سؤالك."
                           : "Try one of the suggestions below or rephrase your question.")}</p>
                         {result.abstention_reason &&
-                          !/^(insufficient_context|rate_not_in_index)$/.test(result.abstention_reason) && (
+                          !/^(insufficient_context|rate_not_in_index|off_topic_query|out_of_scope_bank)$/.test(result.abstention_reason) && (
                           <p className="reason">{ar ? "السبب: " : "Reason: "}{result.abstention_reason}</p>
                         )}
                         {result.suggestions && result.suggestions.length > 0 && (

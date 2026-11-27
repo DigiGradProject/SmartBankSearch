@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 
 from ingestion.lexical.bm25_index import BM25Index, IndexedChunk, get_bm25_index, tokenize_text
 from services.rag.language import detect_language
+from services.rag.relevance_gate import assess_evidence
 from services.search_service.keyword_rank import (
     EN_SPACING_ALIASES,
     apply_spacing_aliases,
@@ -537,6 +538,11 @@ class TraditionalSearchOutcome:
     language: str = "en"
     effective_query: bool = True
     bm25_available: bool = True
+    # Set when BM25 found pages but they do not answer the query (another bank,
+    # or a single shared generic word): the list is withheld rather than
+    # showing keyword noise, and the reason reaches the UI.
+    relevance_rejected: bool = False
+    abstention_reason: str | None = None
 
 
 class TraditionalSearchService:
@@ -624,6 +630,28 @@ class TraditionalSearchService:
             )
             candidates.extend(normalize_scores(other_pages[:page_size]))
 
+        # Relevance gate: BM25 matches any indexed word, so "hamada cash" led
+        # with cash-mentioning pages and "Banque Misr" with NBE pages. Judge the
+        # candidate pages before showing them (top window only — pagination
+        # keeps its established behaviour).
+        relevance_rejected = False
+        abstention_reason: str | None = None
+        if candidates and offset == 0:
+            verdict = assess_evidence(
+                query, [chunk for chunk, _ in candidates[: max(page_size, 1) * 2]]
+            )
+            if not verdict.relevant:
+                logger.info(
+                    "traditional_search_relevance_rejected",
+                    reason=verdict.reason,
+                    coverage=round(verdict.coverage, 3),
+                    missing=list(verdict.missing),
+                    other_bank=verdict.other_bank,
+                )
+                candidates = []
+                relevance_rejected = True
+                abstention_reason = verdict.abstention_reason
+
         total = len(candidates)
         window = candidates[offset : offset + page_size]
 
@@ -659,7 +687,11 @@ class TraditionalSearchService:
             limit=page_size,
         )
         return TraditionalSearchOutcome(
-            results=results, total=total, language=kw.language
+            results=results,
+            total=total,
+            language=kw.language,
+            relevance_rejected=relevance_rejected,
+            abstention_reason=abstention_reason,
         )
 
     def _mixed_language_candidates(
