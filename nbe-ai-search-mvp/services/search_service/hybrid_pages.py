@@ -526,14 +526,27 @@ class HybridPageSearchService:
         Compression is OFF — the reranker already picked and ordered these
         top chunks, so the context order preserves the frozen ranking.
         """
-        built = self._get_context_builder().build(
-            query,
-            chunks[:_HYBRID_CONTEXT_TOP_CHUNKS],
-            compress=False,
-        )
-        if not built.context_text:
-            # Insufficient evidence — abstain; pages are still returned.
-            return None, [], 0.0
+        window = chunks[:_HYBRID_CONTEXT_TOP_CHUNKS]
+        built = self._get_context_builder().build(query, window, compress=False)
+        if not built.context_text or not built.citations:
+            # Insufficient evidence, or evidence no page can be cited for —
+            # abstain; pages are still returned. An answer is never published
+            # without the sources the UI shows under it.
+            return None, built.citations, 0.0
+
+        # Ground the answer ONLY in the cited pages: the source cards under the
+        # answer are its evidence, so a chunk from an uncited page can neither
+        # become nor dominate the answer text.
+        cited_keys = {canonical_url_key(c.url) for c in built.citations if c.url}
+        evidence = [
+            chunk for chunk in window if canonical_url_key(chunk.url or "") in cited_keys
+        ]
+        if not evidence:
+            return None, built.citations, 0.0
+        if len(evidence) != len(window):
+            built = self._get_context_builder().build(query, evidence, compress=False)
+            if not built.context_text or not built.citations:
+                return None, [], 0.0
 
         answer, llm_confidence = await self._generate_with_hybrid_prompt(
             query,

@@ -463,6 +463,54 @@ def test_search_with_answer_citations_come_from_retrieved_urls_only():
 
 
 
+def test_answer_context_is_limited_to_cited_pages():
+    """The source cards under the answer are its evidence: generation must only
+    see chunks from pages that are actually cited."""
+    from shared.schemas import Citation
+
+    llm = _FakeLLM()
+    builder = _FakeContextBuilder(
+        citations=[
+            Citation(
+                title="Page B",
+                url="https://www.nbe.com.eg/EN/b",
+                relevance_score=0.9,
+                reranker_score=0.9,
+            )
+        ]
+    )
+    svc = _rag_service(llm=llm, builder=builder)
+    outcome = asyncio.run(svc.search_with_answer("platinum", "en", limit=5))
+    assert outcome.answer
+    # First build sees the full ranked window; the generation context is rebuilt
+    # from the cited page's chunks only (Page B).
+    assert builder.calls[0][1] == ["a", "b"]
+    assert builder.calls[-1][1] == ["b"]
+    assert llm.calls and "more platinum text" in llm.calls[0][1]
+    assert "platinum card features text" not in llm.calls[0][1]
+    assert [c.url for c in outcome.citations] == ["https://www.nbe.com.eg/EN/b"]
+
+
+def test_answer_abstains_when_no_citable_source():
+    """Context with no citable page → no answer, so the UI never shows an
+    answer without sources."""
+
+    class _UncitedBuilder:
+        def build(self, query, chunks, *, compress=True):
+            from services.context_builder.builder import BuiltContext
+
+            context = "\n\n".join(f"[{i}] {c.text}" for i, c in enumerate(chunks, 1))
+            return BuiltContext(context_text=context, citations=[], token_estimate=100)
+
+    llm = _FakeLLM()
+    svc = _rag_service(llm=llm, builder=_UncitedBuilder())
+    outcome = asyncio.run(svc.search_with_answer("platinum", "en", limit=5))
+    assert outcome.answer is None
+    assert outcome.citations == []
+    assert not llm.calls
+    assert outcome.results  # ranked pages still returned
+
+
 def test_search_with_answer_abstains_on_empty_context():
     """Insufficient evidence → no answer; ranked pages survive (abstention #6)."""
 

@@ -13,6 +13,44 @@ def test_flattened_navbar_is_menu_heavy():
     assert is_menu_heavy_text(text) is True
 
 
+def test_fallback_prefers_the_page_the_query_names():
+    """Live bug: "information about AlAhly points" was answered from the
+    Al Ahly WhatsApp page — its intro contains "know more information about"
+    and its services list mentions Al-Ahly Points — instead of the Al Ahly
+    Points page, which was the top-ranked result and the cited source."""
+    service = LLMService()
+    context = (
+        "[1] National Bank of Egypt - Al Ahly Points Now with Al Ahly Points "
+        "program, you can earn points through the following: welcome gift points, "
+        "points on retail purchases and points on credit card transactions.\n\n"
+        "[2] National Bank of Egypt - Al Ahly WhatsApp WhatsApp for business is a "
+        "service which enables customers to know more information about NBE products "
+        "and services. Services include: Nearest Branch / ATM, Electronic Services, "
+        "Credit Cards, Loans, Accounts & Savings Products, Exchange Rates, Merchant "
+        "Services, Al-Ahly Points & Offers."
+    )
+    answer = service._fallback_answer(
+        "i need to know information about AlAhly points", context, "en"
+    )
+    assert answer is not None
+    assert "Al Ahly Points program" in answer
+    assert "WhatsApp" not in answer
+
+
+def test_fallback_keeps_retrieval_order_on_equal_evidence():
+    """Equal evidence keeps the better-ranked chunk first (context order is the
+    retrieval ranking) instead of an arbitrary re-sort."""
+    service = LLMService()
+    context = (
+        "[1] National Bank of Egypt - First Page The mobile app lets you transfer "
+        "money and pay bills from your phone.\n\n"
+        "[2] National Bank of Egypt - Second Page The mobile app also supports QR payments."
+    )
+    answer = service._fallback_answer("mobile app", context, "en")
+    assert answer is not None
+    assert "transfer money" in answer
+
+
 def test_fallback_rejects_menu_for_rate_query():
     service = LLMService()
     context = (

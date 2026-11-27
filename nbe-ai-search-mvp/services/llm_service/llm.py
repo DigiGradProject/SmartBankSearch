@@ -234,6 +234,26 @@ COMPLEX_QUERY = re.compile(
 THINK_BLOCK = re.compile(r"<think>.*?</think>", re.IGNORECASE | re.DOTALL)
 
 
+# Filler words carry no topical signal, yet page intros contain them verbatim
+# ("... enable customers to know more information about NBE products ..."),
+# so counting them made an off-topic page outrank the page actually asked
+# about: "information about AlAhly points" was answered from the Al Ahly
+# WhatsApp page because it happens to list "Al-Ahly Points & Offers".
+GENERIC_QUERY_TERMS = frozenset(
+    {
+        "need", "want", "wanna", "know", "information", "info", "about",
+        "tell", "give", "show", "please", "can", "could", "you", "your",
+        "what", "which", "who", "how", "does", "did", "are", "was", "were",
+        "the", "and", "for", "with", "any", "there", "this", "that",
+    }
+)
+
+# A context block starts with the chunk's page title, so a term in the leading
+# window names the page while a term elsewhere in the body is only a mention.
+TITLE_EVIDENCE_CHARS = 80
+TITLE_EVIDENCE_WEIGHT = 0.5
+
+
 class LLMService:
     def __init__(self) -> None:
         self.base_url = settings.ollama_base_url.rstrip("/")
@@ -357,16 +377,27 @@ class LLMService:
         elif not query_terms:
             query_terms = [term.lower() for term in re.findall(r"\w+", query) if len(term) > 2]
 
+        # Score on topical terms only, and let title coverage weigh more than a
+        # passing body mention. The context is already in retrieval-rank order,
+        # so equal evidence keeps the better-ranked page (index tiebreak).
+        match_terms = [t for t in query_terms if t not in GENERIC_QUERY_TERMS] or query_terms
+
+        def _evidence(index: int, snippet: str) -> float:
+            body = keyword_overlap_score(snippet, match_terms, language)
+            title = keyword_overlap_score(
+                snippet[:TITLE_EVIDENCE_CHARS], match_terms, language
+            )
+            return body + TITLE_EVIDENCE_WEIGHT * title
+
         ranked = sorted(
-            snippets,
-            key=lambda snippet: keyword_overlap_score(snippet, query_terms, language),
-            reverse=True,
+            enumerate(snippets),
+            key=lambda item: (-_evidence(item[0], item[1]), item[0]),
         )
-        for candidate in ranked[:3]:
+        for _, candidate in ranked[:3]:
             best = candidate.strip()
             if not best or is_menu_heavy_text(best):
                 continue
-            best_overlap = keyword_overlap_score(best, query_terms, language)
+            best_overlap = keyword_overlap_score(best, match_terms, language)
             min_overlap = 0.2 if INFO_QUERY.search(query) else 0.34
             if best_overlap < min_overlap:
                 continue
