@@ -46,6 +46,41 @@ def _dominant_category(chunks: list[RetrievedChunk]) -> str:
     return max(counts, key=counts.get)  # type: ignore[arg-type]
 
 
+# Words that name the site or the request rather than the page. They appear in
+# nearly every body/title, so counting them made an off-topic page look
+# relevant (same idea as GENERIC_QUERY_TERMS in services/llm_service/llm.py).
+# Arabic entries are normalized (أ/إ→ا, ة→ه, ى→ي) like every Arabic haystack.
+_GENERIC_QUERY_TERMS = frozenset(
+    {
+        "what", "which", "who", "how", "need", "want", "know",
+        "information", "info", "about", "tell", "show", "give", "please",
+        "the", "and", "for", "with", "any", "there", "this", "that",
+        "national", "bank", "egypt", "nbe", "of",
+        "بنك", "البنك", "اهلي", "الاهلي", "مصري", "المصري", "معلومات",
+        "اعرف", "عايز", "عاوز", "اريد", "ابحث", "عن", "في", "من", "علي",
+        "الي", "هل", "ما", "ماذا",
+    }
+)
+
+
+def _query_terms_both_scripts(query: str) -> list[str]:
+    """Query terms from BOTH scripts, so a mixed query keeps all its words."""
+    terms: list[str] = []
+    for language in ("ar", "en"):
+        for term in extract_query_terms(query, language):
+            if term not in terms:
+                terms.append(term)
+    return terms
+
+
+def _chunk_language(query: str, chunk: RetrievedChunk) -> str:
+    """Judge a chunk in ITS language — a mixed query must not be compared with
+    Arabic terms only and vice versa (that made an English page look off-topic)."""
+    if chunk.language in {"ar", "en"}:
+        return chunk.language
+    return "ar" if any(ord(ch) > 127 for ch in query) else "en"
+
+
 def _is_offtopic_head(query: str, head: RetrievedChunk) -> bool:
     """True when the head chunk's BODY shares no vocabulary with the query.
 
@@ -57,10 +92,13 @@ def _is_offtopic_head(query: str, head: RetrievedChunk) -> bool:
     morphology. A legit top hit almost always mentions the query topic in its
     body; a page retrieved only via injected intent-expansion tokens does not
     (see docs/root-cause-exchange-rate-citations.md).
+
+    Terms come from both scripts and the body is normalized in the chunk's own
+    language: a mixed query ("معلومات عن AlAhly points") otherwise compared
+    Arabic-only terms with an English body and dropped the correct page.
     """
-    language = "ar" if any(ord(ch) > 127 for ch in query) else "en"
-    generic = {"what", "national", "bank", "egypt", "nbe", "which", "who"}
-    terms = [t for t in extract_query_terms(query, language) if t not in generic]
+    language = _chunk_language(query, head)
+    terms = [t for t in _query_terms_both_scripts(query) if t not in _GENERIC_QUERY_TERMS]
     if not terms:
         return False
     body = head.text or ""
@@ -96,11 +134,8 @@ def _citation_title_score(query: str, chunk: RetrievedChunk) -> tuple[int, float
          ("Al Ahly Mobile" beats "Al Ahly Mobile Corporate" for "NBE mobile app").
     Site-template tokens (national/bank/egypt/البنك/الأهلي/…) are ignored.
     """
-    language = "ar" if any(ord(ch) > 127 for ch in query) else "en"
-    generic = {
-        "what", "which", "who", "national", "bank", "egypt", "nbe", "of", "the", "and", "for",
-        "بنك", "البنك", "اهلي", "الاهلي", "مصري", "المصري", "بنك مصر",
-    }
+    language = _chunk_language(query, chunk)
+    generic = _GENERIC_QUERY_TERMS
     terms = [t for t in extract_query_terms(query, language) if t not in generic]
     title = (getattr(chunk, "title", "") or "").strip()
     if not terms or not title:
@@ -192,7 +227,15 @@ class ContextBuilder:
         excluded_keys: set[str] = set()
         dominant = _dominant_category(ranked[:5])
 
-        citation_floor = settings.citation_min_score
+        # Cross-encoder scores are not comparable across queries or languages:
+        # Arabic pairs calibrate far below English ones (0.1–0.3 vs 0.8–1.0),
+        # so the absolute floor alone dropped every Arabic citation and hybrid
+        # answers abstained while the correct page sat at rank 1. Evidence
+        # below the floor stays citable when it is a near-tie of the top chunk.
+        citation_floor = min(
+            settings.citation_min_score,
+            top_score * settings.citation_relative_score_ratio,
+        )
         rest = ranked[1:]
         if (
             rest

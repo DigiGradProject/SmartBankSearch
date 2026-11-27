@@ -36,7 +36,11 @@ from ingestion.lexical.bm25_index import BM25Index, IndexedChunk, get_bm25_index
 from services.context_builder.builder import BuiltContext, ContextBuilder
 from services.llm_service.llm import LLMService
 from services.rag.response_formatter import wrap_plain_answer
-from services.search_service.keyword_rank import extract_query_terms
+from services.search_service.keyword_rank import (
+    extract_query_terms,
+    has_topic_token,
+    split_mixed_query,
+)
 from services.search_service.reranker import get_reranker
 from services.search_service.hybrid_retriever import reciprocal_rank_fusion
 from services.search_service.traditional import (
@@ -154,6 +158,8 @@ def _title_boost_ranking(
     fused: list[RetrievedChunk],
     terms: list[str],
     language: str,
+    *,
+    terms_by_language: dict[str, list[str]] | None = None,
 ) -> list[RetrievedChunk]:
     """Controlled multiplicative title boost after reranking (note #6).
 
@@ -161,18 +167,25 @@ def _title_boost_ranking(
     (frequency-agnostic); exact normalized-title match adds a small bonus.
     Rerank score stays the base — the boost reorders near-ties, it does not
     force a page to #1 unconditionally.
+
+    `terms_by_language` (mixed-script queries) matches every title against the
+    query words in THAT chunk's script — an Arabic title boosted with English
+    terms would always score zero coverage.
     """
-    if not terms:
+    per_language = terms_by_language or {}
+    if not terms and not per_language:
         return list(fused)
-    match_tokens = _title_match_tokens(terms, language)
-    query_keys = _normalized_query_keys(" ".join(match_tokens), language)
 
     boosted: list[RetrievedChunk] = []
     for chunk in fused:
-        title = _title_haystack(chunk.title, language)
-        if not title:
+        chunk_language = chunk.language if chunk.language in {"ar", "en"} else language
+        chunk_terms = per_language.get(chunk_language) or terms
+        title = _title_haystack(chunk.title, chunk_language)
+        if not title or not chunk_terms:
             boosted.append(chunk)
             continue
+        match_tokens = _title_match_tokens(chunk_terms, chunk_language)
+        query_keys = _normalized_query_keys(" ".join(match_tokens), chunk_language)
         hits = sum(1 for term in match_tokens if term in title)
         coverage = hits / len(match_tokens)
         factor = 1.0 + _HYBRID_TITLE_BOOST * coverage
@@ -180,6 +193,45 @@ def _title_boost_ranking(
             factor += _HYBRID_TITLE_EXACT_BONUS
         boosted.append(replace(chunk, score=chunk.score * factor))
     return sorted(boosted, key=lambda item: item.score, reverse=True)
+
+
+def _multi_channel_fusion(
+    dense_channels: list[list[RetrievedChunk]],
+    bm25_channels: list[list[tuple[object, float]]],
+    to_retrieved,
+) -> tuple[list[RetrievedChunk], bool]:
+    """RRF-fuse every language channel of a mixed-script query.
+
+    Rank-based fusion is what makes this safe: dense distances and BM25 scores
+    from different language partitions are not comparable, their ranks are.
+    """
+    rankings: list[list[str]] = []
+    merged: dict[str, RetrievedChunk] = {}
+    for channel in dense_channels:
+        if not channel:
+            continue
+        rankings.append([chunk.chunk_id for chunk in channel])
+        for chunk in channel:
+            merged.setdefault(chunk.chunk_id, chunk)
+    for channel in bm25_channels:
+        if not channel:
+            continue
+        rankings.append([chunk.chunk_id for chunk, _ in channel])
+        for chunk, score in channel:
+            merged.setdefault(chunk.chunk_id, to_retrieved(chunk, score))
+    if not rankings:
+        return [], False
+    if len(rankings) == 1:
+        return [merged[chunk_id] for chunk_id in rankings[0]], False
+
+    fused_scores = reciprocal_rank_fusion(rankings)
+    fused = [
+        replace(merged[chunk_id], score=rrf_score)
+        for chunk_id, rrf_score in sorted(
+            fused_scores.items(), key=lambda kv: kv[1], reverse=True
+        )
+    ]
+    return fused, True
 
 
 def _title_match_tokens(terms: list[str], language: str) -> list[str]:
@@ -311,29 +363,67 @@ class HybridPageSearchService:
         embed_text = kw.original_query  # dense channel sees the raw query
         bm25_text = kw.bm25_query
 
+        # The corpus is partitioned per language (BM25 index and dense metadata
+        # filter), so searching only the detected language loses the other
+        # script's words entirely: "معلومات عن AlAhly points" dropped "AlAhly
+        # points" and returned unrelated pages with no grounded answer.
+        # Search every script's channel and fuse by rank (RRF), which needs no
+        # comparability between per-language dense/BM25 scores.
+        mixed = split_mixed_query(query)
+        channel_queries = {resolved_language: kw}
+        for language, part in mixed.items():
+            if language not in channel_queries:
+                channel_queries[language] = prepare_keyword_query(part, language)
+        mixed_scripts = len(channel_queries) > 1
+
         bm25 = self._get_bm25()
         dense_limit = max(page_size * 4, settings.dense_top_k)
         bm25_limit = max(page_size * 4, settings.bm25_top_k)
 
-        dense_chunks: list[RetrievedChunk] = []
-        try:
-            dense_chunks = self._get_vector_store().query(
-                embed_text, dense_limit, language=resolved_language
-            )
-        except Exception as exc:  # noqa: BLE001 — dense channel is optional
-            logger.warning("hybrid_dense_channel_failed", error=str(exc))
+        # Each channel's own script part, used to decide whether its lexical
+        # words can name anything: a filler-only part ("عايز اعرف معلومات عن")
+        # matches unrelated pages on the word "معلومات" alone. The dense channel
+        # still runs for that language — it embeds the WHOLE mixed query, so it
+        # finds that language's pages about the other script's topic.
+        channel_parts = dict(mixed) if mixed_scripts else {resolved_language: query}
+        for language in channel_queries:
+            channel_parts.setdefault(language, query)
 
-        bm25_hits: list[tuple[object, float]] = []
-        if bm25 is not None:
+        dense_channels: list[list[RetrievedChunk]] = []
+        bm25_channels: list[list[tuple[object, float]]] = []
+        for language, channel_kw in channel_queries.items():
             try:
-                bm25_hits = list(bm25.query(bm25_text, resolved_language, bm25_limit))
-            except Exception as exc:  # noqa: BLE001 — lexical channel is optional
-                logger.warning("hybrid_bm25_channel_failed", error=str(exc))
+                dense_channels.append(
+                    self._get_vector_store().query(
+                        embed_text, dense_limit, language=language
+                    )
+                )
+            except Exception as exc:  # noqa: BLE001 — dense channel is optional
+                logger.warning(
+                    "hybrid_dense_channel_failed", error=str(exc), language=language
+                )
+            if bm25 is not None and (not mixed_scripts or has_topic_token(channel_parts[language], language)):
+                try:
+                    bm25_channels.append(
+                        list(bm25.query(channel_kw.bm25_query, language, bm25_limit))
+                    )
+                except Exception as exc:  # noqa: BLE001 — lexical channel is optional
+                    logger.warning(
+                        "hybrid_bm25_channel_failed", error=str(exc), language=language
+                    )
+
+        dense_chunks = [chunk for channel in dense_channels for chunk in channel]
+        bm25_hits = [hit for channel in bm25_channels for hit in channel]
 
         def _to_retrieved(chunk, score):  # noqa: ANN001 — BM25Index/IndexedChunk pair
             return bm25.to_retrieved_chunk(chunk, score)
 
-        fused, both_channels = _hybrid_fusion(dense_chunks, bm25_hits, _to_retrieved)
+        if mixed_scripts:
+            fused, both_channels = _multi_channel_fusion(
+                dense_channels, bm25_channels, _to_retrieved
+            )
+        else:
+            fused, both_channels = _hybrid_fusion(dense_chunks, bm25_hits, _to_retrieved)
         if not fused:
             return HybridPagesOutcome(
                 language=resolved_language,
@@ -356,18 +446,30 @@ class HybridPageSearchService:
             if reranker is not None:
                 pool = fused_keep[: max(page_size * 3, settings.rerank_pool_size)]
                 keep = max(page_size, settings.rerank_pool_size)
-                fused_keep = reranker.rerank(
-                    rerank_query_text(bm25_text or embed_text, resolved_language),
-                    pool,
-                    top_k=keep,
+                # Mixed queries rerank against the raw query so the
+                # cross-encoder sees both scripts at once.
+                rerank_text = (
+                    query.strip()
+                    if mixed_scripts
+                    else rerank_query_text(bm25_text or embed_text, resolved_language)
                 )
+                fused_keep = reranker.rerank(rerank_text, pool, top_k=keep)
                 reranked = True
         except Exception as exc:  # noqa: BLE001 — fallback to keyword overlap
             logger.warning("hybrid_reranker_failed_fallback", error=str(exc))
             reranked = False
 
-        primary_terms = _rerank_query_terms(kw.original_query, resolved_language)
-        ranked = _title_boost_ranking(fused_keep, primary_terms, resolved_language)
+        terms_by_language = {
+            language: _rerank_query_terms(kw.original_query, language)
+            for language in channel_queries
+        }
+        primary_terms = terms_by_language.get(resolved_language, [])
+        ranked = _title_boost_ranking(
+            fused_keep,
+            primary_terms,
+            resolved_language,
+            terms_by_language=terms_by_language,
+        )
 
         # Page-level dedup via the tested group_pages: it needs IndexedChunk-
         # shaped objects only for .url/.title/.text/.language fields.

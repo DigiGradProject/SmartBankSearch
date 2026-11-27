@@ -6,6 +6,8 @@ from shared.arabic_normalize import normalize_arabic
 
 ARABIC_TERM = re.compile(r"[\u0600-\u06FF]{2,}")
 ENGLISH_TERM = re.compile(r"[a-zA-Z]{3,}")
+ARABIC_SCRIPT = re.compile(r"[\u0600-\u06FF]")
+LATIN_SCRIPT = re.compile(r"[a-zA-Z]")
 
 # Compound brand words users type without the space the corpus uses
 # ("alahly points" vs page title "Al Ahly points"). Whole-token BM25 can
@@ -59,6 +61,58 @@ def extract_query_terms(query: str, language: str) -> list[str]:
         if len(mapped) >= 2 and mapped not in normalized:
             normalized.append(mapped)
     return normalized
+
+
+# Request/filler words that name no topic. A script part built only from them
+# cannot find anything relevant — "عايز اعرف معلومات عن" beside "AlAhly
+# points" matched investment-certificate pages on the word "معلومات" alone.
+REQUEST_FILLER_TERMS = frozenset(
+    {
+        # English
+        "need", "want", "know", "information", "info", "about", "tell",
+        "show", "give", "please", "more", "can", "could", "you", "your",
+        "what", "which", "who", "how", "the", "and", "for", "with", "any",
+        "there", "this", "that", "of", "is", "are", "do", "i", "me", "my",
+        # Arabic (normalized: أ/إ→ا, ة→ه, ى→ي)
+        "عايز", "عاوز", "اريد", "اعرف", "معلومات", "ابحث", "ممكن", "لو",
+        "سمحت", "برجاء", "هل", "ما", "ماذا", "عن", "في", "من", "الي",
+        "علي", "انا", "لي", "كل", "شي", "حاجه", "هو", "هي", "او", "و",
+        "ثم",
+    }
+)
+
+
+def has_topic_token(text: str, language: str) -> bool:
+    """True when a script part carries at least one topic-bearing word."""
+    tokens = (
+        ARABIC_TERM.findall(normalize_arabic(text))
+        if language == "ar"
+        else re.findall(r"[a-zA-Z]+", text.lower())
+    )
+    return any(token not in REQUEST_FILLER_TERMS for token in tokens)
+
+
+def split_mixed_query(query: str) -> dict[str, str]:
+    """Split a mixed Arabic/English query into one text per script.
+
+    The corpus (BM25 index and dense collection) is partitioned per language,
+    so a single detected language silently drops the other script's words: for
+    "معلومات عن AlAhly points" the brand name never reached an Arabic-detected
+    query, leaving only loosely-related pages. Each part keeps that script's
+    tokens only, so it can run through the existing per-language prep
+    (stopwords, stems, synonyms) unchanged.
+
+    Returns {} for the usual single-script query.
+    """
+    if not (ARABIC_SCRIPT.search(query) and LATIN_SCRIPT.search(query)):
+        return {}
+    arabic_part = " ".join(ARABIC_TERM.findall(normalize_arabic(query)))
+    # Any length ("al" in "Al Ahly" is 2 chars): dropping short tokens would
+    # break exact-title matching against the corpus's spaced brand names.
+    english_part = " ".join(re.findall(r"[a-zA-Z]+", apply_spacing_aliases(query).lower()))
+    if not arabic_part or not english_part:
+        return {}
+    return {"ar": arabic_part, "en": english_part}
 
 
 def keyword_overlap_score(chunk_text: str, terms: list[str], language: str) -> float:

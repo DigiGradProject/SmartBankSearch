@@ -380,14 +380,32 @@ class LLMService:
         # Score on topical terms only, and let title coverage weigh more than a
         # passing body mention. The context is already in retrieval-rank order,
         # so equal evidence keeps the better-ranked page (index tiebreak).
-        match_terms = [t for t in query_terms if t not in GENERIC_QUERY_TERMS] or query_terms
+        #
+        # A mixed-script query gets one term set per script and keeps the
+        # stronger match: the cited evidence for "معلومات عن AlAhly points" may
+        # be the English page (where Arabic terms can never match, and the
+        # other way round), so scoring against a single script abstained even
+        # though a citable source existed.
+        other_language = "en" if language == "ar" else "ar"
+        term_sets: list[tuple[str, list[str]]] = []
+        for term_language, terms in (
+            (language, query_terms),
+            (other_language, extract_query_terms(query, other_language)),
+        ):
+            if not terms:
+                continue
+            match_terms = [t for t in terms if t not in GENERIC_QUERY_TERMS] or terms
+            term_sets.append((term_language, match_terms))
+        if not term_sets:
+            return None
 
         def _evidence(index: int, snippet: str) -> float:
-            body = keyword_overlap_score(snippet, match_terms, language)
-            title = keyword_overlap_score(
-                snippet[:TITLE_EVIDENCE_CHARS], match_terms, language
+            return max(
+                keyword_overlap_score(snippet, terms, term_language)
+                + TITLE_EVIDENCE_WEIGHT
+                * keyword_overlap_score(snippet[:TITLE_EVIDENCE_CHARS], terms, term_language)
+                for term_language, terms in term_sets
             )
-            return body + TITLE_EVIDENCE_WEIGHT * title
 
         ranked = sorted(
             enumerate(snippets),
@@ -397,7 +415,10 @@ class LLMService:
             best = candidate.strip()
             if not best or is_menu_heavy_text(best):
                 continue
-            best_overlap = keyword_overlap_score(best, match_terms, language)
+            best_overlap = max(
+                keyword_overlap_score(best, terms, term_language)
+                for term_language, terms in term_sets
+            )
             min_overlap = 0.2 if INFO_QUERY.search(query) else 0.34
             if best_overlap < min_overlap:
                 continue

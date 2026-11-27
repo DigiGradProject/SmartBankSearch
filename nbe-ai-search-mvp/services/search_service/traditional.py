@@ -19,7 +19,13 @@ from dataclasses import dataclass, field
 
 from ingestion.lexical.bm25_index import BM25Index, IndexedChunk, get_bm25_index, tokenize_text
 from services.rag.language import detect_language
-from services.search_service.keyword_rank import EN_SPACING_ALIASES, apply_spacing_aliases, extract_query_terms
+from services.search_service.keyword_rank import (
+    EN_SPACING_ALIASES,
+    apply_spacing_aliases,
+    extract_query_terms,
+    has_topic_token,
+    split_mixed_query,
+)
 from services.search_service.synonyms import expand_with_synonyms
 from shared.arabic_normalize import normalize_arabic
 from shared.config import settings
@@ -128,6 +134,11 @@ def _title_match_tokens(terms: list[str], language: str) -> list[str]:
     return kept if kept else list(terms)
 
 _SNIPPET_TERM_WINDOW = 60
+
+# Mixed-script queries search both language partitions; the block of the
+# NON-dominant script is scaled down so the page list still leads with the
+# language the query itself resolves to.
+_MIXED_OTHER_SCRIPT_WEIGHT = 0.92
 
 
 def light_stem_ar(token: str) -> str:
@@ -572,25 +583,39 @@ class TraditionalSearchService:
         other_terms = kw.terms_by_language.get(other_language, [])
 
         primary_phrases = kw.phrases_by_language.get(kw.language, [])
-        primary_hits = index.query(kw.bm25_query, kw.language, fetch_k)
-        # Exact-title express tier: scan ALL corpus pages, not just BM25
-        # candidates, so the intended page can never be outranked by a
-        # body-heavy page merely because it mentions query words more often.
-        verify_variants = [variant for variant, _ in _verify_query_titles(query, kw.language)]
-        express_pages = _corpus_exact_title_pages(verify_variants, kw.language, index)
-        pages = group_pages(
-            primary_hits,
-            terms=primary_terms,
-            language=kw.language,
-            phrases=primary_phrases,
-            express_pages=express_pages,
-        )
-        candidates = normalize_scores(pages)
+
+        # Mixed Arabic/English query: each script's words live only in that
+        # language's partition, so the detected language alone dropped the
+        # other script ("AlAhly points" vanished from an Arabic-detected
+        # query and the results were unrelated). Search both, merge page sets.
+        mixed = split_mixed_query(query)
+        if mixed:
+            candidates = self._mixed_language_candidates(index, mixed, kw, fetch_k)
+            verify_variants: list[str] = []
+        else:
+            primary_hits = index.query(kw.bm25_query, kw.language, fetch_k)
+            # Exact-title express tier: scan ALL corpus pages, not just BM25
+            # candidates, so the intended page can never be outranked by a
+            # body-heavy page merely because it mentions query words more often.
+            verify_variants = [
+                variant for variant, _ in _verify_query_titles(query, kw.language)
+            ]
+            express_pages = _corpus_exact_title_pages(
+                verify_variants, kw.language, index
+            )
+            pages = group_pages(
+                primary_hits,
+                terms=primary_terms,
+                language=kw.language,
+                phrases=primary_phrases,
+                express_pages=express_pages,
+            )
+            candidates = normalize_scores(pages)
 
         # Decision #3: fill remaining slots from the other language when the
         # primary language has too few pages. Capped at one window so the
         # fill-in cannot inflate `total` far beyond what the user asked for.
-        if len(candidates) < settings.keyword_fill_min_results:
+        if not mixed and len(candidates) < settings.keyword_fill_min_results:
             other_hits = index.query(kw.bm25_query, other_language, fetch_k)
             other_verify = [v for v in verify_variants if _other_language_title_match(v, other_language, index)]
             other_express = _corpus_exact_title_pages(other_verify, other_language, index)
@@ -636,3 +661,47 @@ class TraditionalSearchService:
         return TraditionalSearchOutcome(
             results=results, total=total, language=kw.language
         )
+
+    def _mixed_language_candidates(
+        self,
+        index: BM25Index,
+        mixed: dict[str, str],
+        kw: KeywordQuery,
+        fetch_k: int,
+    ) -> list[tuple[IndexedChunk, float]]:
+        """One normalized page block per script, merged by canonical URL.
+
+        BM25 raw scores are not comparable across language partitions, so each
+        block is min-max normalized on its own before the merge. The
+        exact-title express tier is built per block from that script's own
+        query text ("AlAhly points" → the Al Ahly Points page), which is what
+        makes a mixed query find the page its brand words name.
+        """
+        merged: dict[str, tuple[IndexedChunk, float]] = {}
+        for language, part in mixed.items():
+            # A script part of pure request filler ("عايز اعرف معلومات عن")
+            # has nothing to match lexically: searching it returned unrelated
+            # pages that outranked the results the other script names.
+            if not has_topic_token(part, language):
+                continue
+            part_kw = prepare_keyword_query(part, language)
+            if not part_kw.effective:
+                continue
+            hits = index.query(part_kw.bm25_query, language, fetch_k)
+            verify_variants = [variant for variant, _ in _verify_query_titles(part, language)]
+            express_pages = _corpus_exact_title_pages(verify_variants, language, index)
+            pages = group_pages(
+                hits,
+                terms=part_kw.terms_by_language.get(language, []),
+                language=language,
+                phrases=part_kw.phrases_by_language.get(language, []),
+                express_pages=express_pages,
+            )
+            weight = 1.0 if language == kw.language else _MIXED_OTHER_SCRIPT_WEIGHT
+            for chunk, score in normalize_scores(pages):
+                key = canonical_url_key(chunk.url) or chunk.chunk_id
+                candidate = (chunk, round(score * weight, 3))
+                current = merged.get(key)
+                if current is None or candidate[1] > current[1]:
+                    merged[key] = candidate
+        return sorted(merged.values(), key=lambda pair: pair[1], reverse=True)

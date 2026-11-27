@@ -63,6 +63,13 @@ class Settings(BaseSettings):
     context_max_tokens: int = 2000
     confidence_threshold: float = 0.42
     citation_min_score: float = 0.45
+    # Cross-encoder scores are not comparable across queries/languages: Arabic
+    # pairs calibrate far below English ones (0.1-0.3 vs 0.8-1.0), so the
+    # absolute floor alone dropped every Arabic citation and hybrid answers
+    # abstained while the correct page sat at rank 1. Evidence scoring below
+    # the floor is still citable when it is within this fraction of the top
+    # chunk (near-ties of the same retrieval).
+    citation_relative_score_ratio: float = 0.6
     # Confidence floor applied when the top chunk's title covers every query
     # content term (exact page-title match, e.g. thin FAQ pages that rerank low).
     title_match_confidence_floor: float = 0.55
