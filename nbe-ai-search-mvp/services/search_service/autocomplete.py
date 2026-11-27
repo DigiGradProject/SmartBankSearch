@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 
 from ingestion.embedding.vector_store import RetrievedChunk, VectorStore
 from ingestion.lexical.bm25_index import get_bm25_index, tokenize_text
@@ -14,6 +15,11 @@ from shared.arabic_normalize import normalize_arabic
 from shared.schemas import SearchSuggestion
 
 MIN_QUERY_LENGTH = 2
+
+# Score for a title that starts with what the user typed (or a typo-corrected
+# variant of it), plus a small penalty for matches deeper in the title.
+# Sits above BM25 in-document hits so half-typed words lead the dropdown.
+_TITLE_PREFIX_SCORE = 0.94
 
 # Corporate prefix the scraper prepends to most page titles ("National Bank
 # of Egypt - Al Ahly points"). Suggestions feed the search box, where the
@@ -64,6 +70,230 @@ def _catalog_score(query_norm: str, entry_query: str, entry_keywords: tuple[str,
     return 0.0
 
 
+_PUNCT_RE = re.compile(r"[^0-9a-z\u0600-\u06FF]+")
+_AR_ARTICLE = "ال"
+
+
+@dataclass(frozen=True)
+class _TitleEntry:
+    """A page title prepared for prefix / typo matching."""
+
+    label: str
+    language: str
+    url: str | None
+    tokens: tuple[str, ...]
+    compact: str
+    word_starts: tuple[int, ...]
+
+
+# Titles are re-scanned on every keystroke, so the normalized form is built
+# once per index (keyed by identity + size to survive rebuilds).
+_TITLE_ENTRY_CACHE: dict[tuple[int, int], list[_TitleEntry]] = {}
+
+
+def _title_key(text: str, language: str) -> str:
+    """Lowercased, alias-respaced, punctuation-free title text."""
+    lowered = apply_spacing_aliases(_clean_title(text).lower())
+    if language == "ar":
+        lowered = normalize_arabic(lowered)
+    return _PUNCT_RE.sub(" ", lowered).strip()
+
+
+def _build_title_entries(index: object) -> list[_TitleEntry]:
+    key = (id(index), index.size)  # type: ignore[attr-defined]
+    cached = _TITLE_ENTRY_CACHE.get(key)
+    if cached is not None:
+        return cached
+
+    entries: list[_TitleEntry] = []
+    seen: set[str] = set()
+    for chunk in index.chunks():  # type: ignore[attr-defined]
+        label = _clean_title(chunk.title.strip())
+        if not label:
+            continue
+        dedupe_key = label.lower()
+        if dedupe_key in seen:
+            continue
+        seen.add(dedupe_key)
+        entry_language = chunk.language if chunk.language in {"ar", "en"} else "en"
+        tokens = tuple(_title_key(label, entry_language).split())
+        if not tokens:
+            continue
+        compact_parts: list[str] = []
+        word_starts: list[int] = []
+        cursor = 0
+        for token in tokens:
+            word_starts.append(cursor)
+            compact_parts.append(token)
+            cursor += len(token)
+        entries.append(
+            _TitleEntry(
+                label=label,
+                language=entry_language,
+                url=chunk.url or None,
+                tokens=tokens,
+                compact="".join(compact_parts),
+                word_starts=tuple(word_starts),
+            )
+        )
+
+    # Bound the cache so long-lived processes cannot accumulate stale indexes.
+    if len(_TITLE_ENTRY_CACHE) > 8:
+        _TITLE_ENTRY_CACHE.clear()
+    _TITLE_ENTRY_CACHE[key] = entries
+    return entries
+
+
+def _edit_distance_within(left: str, right: str, limit: int) -> bool:
+    """Bounded Levenshtein check — cheap enough for per-keystroke matching."""
+    if left == right:
+        return True
+    if abs(len(left) - len(right)) > limit:
+        return False
+    previous = list(range(len(right) + 1))
+    for i, left_char in enumerate(left, 1):
+        current = [i] + [0] * len(right)
+        row_best = current[0]
+        for j, right_char in enumerate(right, 1):
+            current[j] = min(
+                previous[j] + 1,
+                current[j - 1] + 1,
+                previous[j - 1] + (left_char != right_char),
+            )
+            row_best = min(row_best, current[j])
+        # Row minima never decrease, so a whole row above the budget means
+        # the final distance cannot come back under the limit.
+        if row_best > limit:
+            return False
+        previous = current
+    return previous[-1] <= limit
+
+
+def _typo_budget(token: str) -> int:
+    """Edit distance allowed for a query token: 0 / 1 / 2 by length."""
+    if len(token) >= 8:
+        return 2
+    if len(token) >= 4:
+        return 1
+    return 0
+
+
+def _strip_arabic_article(token: str) -> str:
+    if token.startswith(_AR_ARTICLE) and len(token) - len(_AR_ARTICLE) >= 2:
+        return token[len(_AR_ARTICLE) :]
+    return token
+
+
+def _token_kind(query_token: str, title_token: str, *, allow_typo: bool) -> str | None:
+    """How a title token matches a query token: "prefix", "typo" or None."""
+    query_stripped = _strip_arabic_article(query_token)
+    title_stripped = _strip_arabic_article(title_token)
+    if title_stripped.startswith(query_stripped) or title_token.startswith(query_token):
+        return "prefix"
+    if allow_typo:
+        budget = _typo_budget(query_stripped)
+        if budget and _edit_distance_within(query_stripped, title_stripped, budget):
+            return "typo"
+    return None
+
+
+def _sequence_score(query_tokens: list[str], entry: _TitleEntry) -> float:
+    """Score the query as consecutive prefixes of the title's words.
+
+    Only one token may be corrected for typos per query so a sloppy first
+    token cannot turn the whole dropdown into unrelated titles.
+    """
+    if not query_tokens:
+        return 0.0
+    for start in range(len(entry.tokens)):
+        typo_left = 1
+        matched = True
+        used_typo = False
+        for offset, query_token in enumerate(query_tokens):
+            position = start + offset
+            if position >= len(entry.tokens):
+                matched = False
+                break
+            kind = _token_kind(query_token, entry.tokens[position], allow_typo=typo_left > 0)
+            if kind is None:
+                matched = False
+                break
+            if kind == "typo":
+                typo_left -= 1
+                used_typo = True
+        if matched:
+            score = _TITLE_PREFIX_SCORE if start == 0 else _TITLE_PREFIX_SCORE - 0.07
+            if used_typo:
+                score -= 0.05
+            return score
+    return 0.0
+
+
+def _compact_score(query: str, entry: _TitleEntry) -> float:
+    """Match titles typed without spaces ("alahl" → "Al Ahly points").
+
+    Word-boundary anchored so "lahly" does not match mid-word, and the
+    compact form is only used for 3+ characters to avoid flooding the
+    dropdown with every title sharing a short fragment.
+    """
+    compact = "".join(query.split())
+    if len(compact) < 3:
+        return 0.0
+    for index, start in enumerate(entry.word_starts):
+        if entry.compact.startswith(compact, start):
+            return _TITLE_PREFIX_SCORE if index == 0 else _TITLE_PREFIX_SCORE - 0.07
+    return 0.0
+
+
+def _title_prefix_matches(query: str, language: str, limit: int) -> list[SearchSuggestion]:
+    """As-you-type title prefix and typo matches from the indexed corpus.
+
+    BM25 only matches whole tokens, so a half-typed word ("Al Ahly poi") or
+    a dropped letter ("ponts") never surfaced the intended page. This pass
+    compares the query against page titles directly: every typed word must
+    be a prefix of the matching title word, or within a small edit distance
+    of it, and typing without spaces is supported.
+    """
+    index = get_bm25_index()
+    if index.size == 0:
+        return []
+
+    entries = _build_title_entries(index)
+    if not entries:
+        return []
+
+    if language == "ar":
+        query_key = normalize_arabic(apply_spacing_aliases(query.strip().lower()))
+    else:
+        query_key = apply_spacing_aliases(query.strip().lower())
+    query_key = _PUNCT_RE.sub(" ", query_key).strip()
+    query_tokens = query_key.split()
+    if not query_tokens:
+        return []
+
+    scored: list[tuple[float, _TitleEntry]] = []
+    for entry in entries:
+        # Same-language titles only: the dropdown is shown per language mode
+        # and a cross-language hit is never what the typist is reaching for.
+        if language in {"ar", "en"} and entry.language != language:
+            continue
+        score = max(_sequence_score(query_tokens, entry), _compact_score(query_key, entry))
+        if score > 0:
+            scored.append((score, entry))
+
+    scored.sort(key=lambda item: (-item[0], len(item[1].label), item[1].label.lower()))
+    return [
+        SearchSuggestion(
+            query=entry.label,
+            label=entry.label,
+            url=entry.url,
+            reason="bm25_title_match",
+            score=round(score, 3),
+        )
+        for score, entry in scored[:limit]
+    ]
+
+
 def _bm25_title_matches(query: str, language: str, limit: int) -> list[SearchSuggestion]:
     # "alahly points" must match pages titled "Al Ahly Points": re-space
     # before BM25 so compound brand words tokenize like the corpus does.
@@ -72,7 +302,8 @@ def _bm25_title_matches(query: str, language: str, limit: int) -> list[SearchSug
     Traditional mode fetches autocomplete on every keystroke (catalog_only=True)
     so it must never touch the vector store; this source keeps suggestions
     grounded in the actual indexed corpus instead of only the small static
-    query catalog.
+    query catalog. Prefix/typo title hits come first so a partially typed
+    word ("Al Ahly poi") or a missed letter ("ponts") still finds the page.
     """
     index = get_bm25_index()
     if index.size == 0:
@@ -114,8 +345,8 @@ def _bm25_title_matches(query: str, language: str, limit: int) -> list[SearchSug
                     base = 0.35 if starts else 0.25
                     scored.append((title, chunk.language, chunk.url, base if same_language else base - 0.2))
 
-    suggestions: list[SearchSuggestion] = []
-    seen: set[str] = set()
+    suggestions = _title_prefix_matches(query, language, limit)
+    seen: set[str] = set(suggestion.label.lower() for suggestion in suggestions)
     scored.sort(key=lambda item: item[3], reverse=True)
     for title, title_language, url, score in scored:
         if title.lower() in seen:
@@ -289,6 +520,16 @@ def build_autocomplete(
             continue
         seen.add(key)
         merged.append(item)
+
+    # The same title can arrive from both the BM25 and the prefix/typo pass;
+    # keep the highest-scoring copy instead of the first one seen.
+    best_by_key: dict[str, SearchSuggestion] = {}
+    for item in merged:
+        key = item.query.lower().strip()
+        current = best_by_key.get(key)
+        if current is None or (item.score or 0.0) > (current.score or 0.0):
+            best_by_key[key] = item
+    merged = list(best_by_key.values())
 
     merged.sort(key=lambda item: item.score or 0.0, reverse=True)
     return merged[:limit]

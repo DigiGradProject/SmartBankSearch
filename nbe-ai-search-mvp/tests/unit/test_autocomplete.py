@@ -108,3 +108,88 @@ def test_bm25_title_matches_empty_index_returns_nothing(monkeypatch):
 
     suggestions = ac.build_autocomplete("loan", "en", limit=5, catalog_only=True)
     assert all(s.reason != "bm25_title_match" for s in suggestions)
+
+
+def _prefix_index():
+    """Corpus mirroring the real NBE titles used by these regressions."""
+    from ingestion.lexical.bm25_index import BM25Index
+    from shared.schemas import ChunkRecord
+
+    index = BM25Index()
+    index.build([
+        ChunkRecord(
+            chunk_id="c1", document_id="d1", chunk_index=0, content_hash="h1",
+            title="National Bank of Egypt - Al Ahly Points", url="https://nbe.com.eg/points",
+            language="en", text="Al Ahly points loyalty program details", doc_type="page",
+            category="", is_stub=False, canonical_url_slug="",
+        ),
+        ChunkRecord(
+            chunk_id="c2", document_id="d2", chunk_index=1, content_hash="h2",
+            title="National Bank of Egypt - Al Ahly Business", url="https://nbe.com.eg/business",
+            language="en", text="Al Ahly Business finance programs", doc_type="page",
+            category="", is_stub=False, canonical_url_slug="",
+        ),
+        ChunkRecord(
+            chunk_id="c3", document_id="d3", chunk_index=2, content_hash="h3",
+            title="National Bank of Egypt - Debit Cards", url="https://nbe.com.eg/debit",
+            language="en", text="Debit card fees and limits", doc_type="page",
+            category="", is_stub=False, canonical_url_slug="",
+        ),
+    ])
+    return index
+
+
+def test_partial_word_prefix_matches_title(monkeypatch):
+    """A half-typed word must already suggest the page title ("Al Ahly poi")."""
+    import services.search_service.autocomplete as ac
+
+    monkeypatch.setattr(ac, "get_bm25_index", _prefix_index)
+    labels = [s.label for s in ac.build_autocomplete("al ahly poi", "en", limit=5, catalog_only=True)]
+    assert "Al Ahly Points" in labels
+
+
+def test_no_space_prefix_matches_title(monkeypatch):
+    """Typing the brand without spaces or with mixed case must still match."""
+    import services.search_service.autocomplete as ac
+
+    monkeypatch.setattr(ac, "get_bm25_index", _prefix_index)
+    for query in ("AlAhl", "alahl", "AL AHL", "alahlypoi"):
+        labels = [s.label for s in ac.build_autocomplete(query, "en", limit=5, catalog_only=True)]
+        assert "Al Ahly Points" in labels, query
+
+
+def test_typo_in_query_suggests_correct_title(monkeypatch):
+    """A forgotten letter ("ponts") must be corrected to the real page title."""
+    import services.search_service.autocomplete as ac
+
+    monkeypatch.setattr(ac, "get_bm25_index", _prefix_index)
+    labels = [s.label for s in ac.build_autocomplete("al ahly ponts", "en", limit=5, catalog_only=True)]
+    assert "Al Ahly Points" in labels
+    single = [s.label for s in ac.build_autocomplete("debitt", "en", limit=5, catalog_only=True)]
+    assert "Debit Cards" in single
+
+
+def test_case_insensitive_title_match(monkeypatch):
+    import services.search_service.autocomplete as ac
+
+    monkeypatch.setattr(ac, "get_bm25_index", _prefix_index)
+    labels = [s.label for s in ac.build_autocomplete("debit card", "en", limit=5, catalog_only=True)]
+    assert "Debit Cards" in labels
+
+
+def test_prefix_hits_rank_above_in_document_bm25_hits(monkeypatch):
+    import services.search_service.autocomplete as ac
+
+    monkeypatch.setattr(ac, "get_bm25_index", _prefix_index)
+    suggestions = ac.build_autocomplete("al ahly poi", "en", limit=5, catalog_only=True)
+    assert suggestions[0].label == "Al Ahly Points"
+
+
+def test_typo_correction_does_not_match_short_noise(monkeypatch):
+    """Short tokens must not fuzzy-match (2-3 letters would hit everything)."""
+    import services.search_service.autocomplete as ac
+
+    monkeypatch.setattr(ac, "get_bm25_index", _prefix_index)
+    labels = [s.label for s in ac.build_autocomplete("xyz qq", "en", limit=5, catalog_only=True)]
+    assert "Al Ahly Points" not in labels
+    assert "Debit Cards" not in labels
