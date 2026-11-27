@@ -209,6 +209,20 @@ INFO_QUERY = re.compile(
     re.IGNORECASE,
 )
 
+# Yield/interest questions quote percentages, exchange-rate questions quote
+# currency buy/sell values. Both mention a "rate", so the percent-only evidence
+# rule below must not be applied to an exchange-rate query: its table has no
+# "%" at all, so the English fallback abstained on "exchange rates" while the
+# Arabic "سعر الصرف" (which contains no yield word) answered from the same page.
+EXCHANGE_RATE_QUERY = re.compile(
+    r"("
+    r"exchange\s*rates?|currency\s*(rates?|converter)|foreign\s*currency|"
+    r"سعر\s*الصرف|اسعار\s*الصرف|أسعار\s*الصرف|تحويل\s*العملات|العملات\s*الاجنبيه"
+    r")",
+    re.IGNORECASE,
+)
+YIELD_RATE_QUERY = re.compile(r"(عائد|فايده|فائدة|interest|yield|rate)", re.IGNORECASE)
+
 REFUSAL_PATTERNS = re.compile(
     r"("
     r"NO_ANSWER|"
@@ -422,8 +436,13 @@ class LLMService:
             min_overlap = 0.2 if INFO_QUERY.search(query) else 0.34
             if best_overlap < min_overlap:
                 continue
-            # Rate/yield questions need an actual number in evidence — never dump menus.
-            if re.search(r"(عائد|فايده|فائدة|interest|yield|rate)", query, re.I):
+            # Rate/yield questions need an actual number in evidence — never dump
+            # menus. Exchange-rate tables carry currency values instead of
+            # percentages, so they only need a numeric rate.
+            if EXCHANGE_RATE_QUERY.search(query):
+                if not re.search(r"\d+(?:[.,]\d+)?", best):
+                    continue
+            elif YIELD_RATE_QUERY.search(query):
                 if not re.search(r"\d+\s*[٪%]", best):
                     continue
             prefix = (

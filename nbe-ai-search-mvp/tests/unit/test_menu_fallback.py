@@ -51,6 +51,30 @@ def test_fallback_keeps_retrieval_order_on_equal_evidence():
     assert "transfer money" in answer
 
 
+def test_fallback_answers_english_exchange_rate_query():
+    """Live bug: "exchange rates" matched the yield rule's "rate" and then
+    demanded a "%" sign, which the exchange-rate table never contains, so the
+    English fallback abstained while the Arabic "سعر الصرف" answered."""
+    service = LLMService()
+    context = (
+        "[1] National Bank of Egypt - Exchange Rates And Currency Converter "
+        "Exchange rate ( EGP ) Latest Update At : 20 August 2026 13:30:5 "
+        "Currency Banknote rate Transfer rate US DOLLAR Buy 50.87 Sell 50.97 "
+        "EURO 59.3704 59.6859\n\n"
+        "[2] National Bank of Egypt - Current Accounts Open a current account with "
+        "no minimum balance."
+    )
+    answer = service._fallback_answer("exchange rates", context, "en")
+    assert answer is not None
+    assert "50.87" in answer
+
+
+def test_fallback_still_requires_percentage_for_yield_query():
+    service = LLMService()
+    context = "[1] National Bank of Egypt - Saving Certificates 3 Years Minimum amount 1000"
+    assert service._fallback_answer("interest rate on certificates", context, "en") is None
+
+
 def test_fallback_rejects_menu_for_rate_query():
     service = LLMService()
     context = (
