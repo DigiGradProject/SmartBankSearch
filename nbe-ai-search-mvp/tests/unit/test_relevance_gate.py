@@ -91,14 +91,16 @@ def test_hamada_cash_is_rejected() -> None:
     assert "hamada" in verdict.missing
 
 
-def test_top_page_must_mention_the_query_topic() -> None:
+def test_evidence_anywhere_in_the_pool_counts() -> None:
+    """Rank is noisy (a typo query ranked an unrelated page first); the query's
+    topic words existing in the retrieved evidence is what matters."""
     pool = [
         _chunk("loans", "National Bank of Egypt - Loans", "Personal loan offers.", 0.9),
         _chunk("cert", "National Bank of Egypt - Platinum Certificate", "Platinum certificate.", 0.8),
     ]
     verdict = assess_evidence("platinum certificate", pool)
-    assert verdict.relevant is False
-    assert verdict.reason == "top_hit_off_topic"
+    assert verdict.relevant is True
+    assert verdict.coverage == 1.0
 
 
 # ---------------------------------------------------------------------------
@@ -131,6 +133,29 @@ def test_arabic_inflection_is_tolerated() -> None:
     ]
     verdict = assess_evidence("بطاقات ائتمان", pool)
     assert verdict.relevant is True
+
+
+def test_typo_and_action_verb_still_answer() -> None:
+    """Live query "ازاي اعمل بظاقه بنكية" (how do I make a bank card) was
+    rejected: "اعمل" names the action, not the page, and "بظاقه" is a typo of
+    "بطاقة" — neither may look like an unsupported topic."""
+    pool = [
+        RetrievedChunk(
+            chunk_id="card",
+            document_id="d-card",
+            title="البنك الأهلى المصرى - بطاقة ائتمان",
+            url="https://www.nbe.com.eg/AR/Cards",
+            language="ar",
+            text="بطاقة ائتمان بنكية فيزا كلاسيك يمكن إصدارها من أي فرع.",
+            score=0.8,
+        )
+    ]
+    assert assess_evidence("ازاي اعمل بظاقه بنكيه", pool).relevant is True
+
+
+def test_english_typo_is_tolerated() -> None:
+    pool = [_chunk("c", "National Bank of Egypt - Certificates", "Certificate rates table.")]
+    assert assess_evidence("certifcate rates", pool).relevant is True
 
 
 def test_mixed_script_query_matches_its_own_page() -> None:

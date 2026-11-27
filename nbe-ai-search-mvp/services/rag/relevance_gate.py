@@ -12,15 +12,16 @@ is not about anything we indexed". Two live failure classes came from that:
 
 The gate asks the one question generation cannot answer for itself: do the
 retrieved pages actually contain the words that make the query about a topic?
-Query content terms (request filler and NBE's own names excluded) are matched
-against the retrieved titles/bodies, tolerating Arabic inflection (light stem)
-and English plurals. If fewer than `answer_min_term_coverage` of the terms are
-present — or the top-ranked page contains none of them — the caller abstains
-with "no answer found" instead of generating from unrelated evidence.
+Query content terms (request filler, action verbs and NBE's own names
+excluded) are matched against the retrieved titles/bodies, tolerating Arabic
+inflection (light stem), English plurals and typos. If fewer than
+`answer_min_term_coverage` of the terms are present, the caller abstains with
+"no answer found" instead of generating from unrelated evidence.
 """
 
 from __future__ import annotations
 
+import difflib
 import re
 from dataclasses import dataclass
 from typing import Protocol, Sequence
@@ -42,9 +43,30 @@ _SITE_TERMS = frozenset(
     {
         "national", "bank", "banks", "banking", "egypt", "nbe", "site", "website",
         "بنك", "البنك", "بنوك", "البنوك", "اهلي", "الاهلي", "مصري", "المصري",
-        "موقع", "الموقع",
+        "بنكي", "بنكيه", "البنكي", "مصرفي", "مصرفيه", "موقع", "الموقع",
     }
 )
+
+# Action/request verbs name what the user wants to DO, not what the page is
+# about: a live query "ازاي اعمل بظاقه بنكية" (how do I make a bank card) was
+# rejected because "اعمل" could never appear in the evidence. Arabic entries
+# are normalized (أ/إ→ا, ة→ه, ى→ي).
+_ACTION_TERMS = frozenset(
+    {
+        "make", "open", "apply", "submit", "get", "find", "check", "use",
+        "know", "learn", "see", "look", "ask", "help", "available",
+        "اعمل", "افتح", "احصل", "اطلع", "اقدر", "اقدم", "ابدا", "ابغى",
+        "محتاج", "عندي", "اشتري", "استخدم", "ابحث", "احول", "اسال",
+        "طريقه", "خطوات",
+    }
+)
+
+_AR_WORD = re.compile(r"[\u0600-\u06FF]+")
+_EN_WORD = re.compile(r"[a-z]{3,}")
+# Typo tolerance: users mistype product words often ("بظاقه" for "بطاقة"),
+# and a typo must not look like an unsupported topic.
+_FUZZY_CUTOFF = 0.8
+_FUZZY_MIN_LEN = 4
 
 # Banks other than NBE. The index holds NBE pages only, so a query about one of
 # these can never be answered from it — matching a shared word ("bank", "rate")
@@ -146,6 +168,7 @@ def _content_terms(query: str) -> list[tuple[str, str]]:
             if (
                 token in seen
                 or token in _SITE_TERMS
+                or token in _ACTION_TERMS
                 or token in REQUEST_FILLER_TERMS
                 or token in stopwords
             ):
@@ -163,12 +186,27 @@ def _haystacks(chunks: Sequence[EvidenceChunk]) -> tuple[str, str]:
     return normalize_arabic(raw), apply_spacing_aliases(raw).lower()
 
 
-def _term_present(language: str, term: str, arabic: str, english: str) -> bool:
+def _fuzzy_present(term: str, tokens: set[str]) -> bool:
+    if len(term) < _FUZZY_MIN_LEN or not tokens:
+        return False
+    return bool(difflib.get_close_matches(term, tokens, n=1, cutoff=_FUZZY_CUTOFF))
+
+
+def _term_present(
+    language: str,
+    term: str,
+    arabic: str,
+    english: str,
+    arabic_tokens: set[str],
+    english_tokens: set[str],
+) -> bool:
     if language == "ar":
         if term in arabic:
             return True
         stem = _light_stem_ar(term)
-        return len(stem) >= 3 and stem != term and stem in arabic
+        if len(stem) >= 3 and stem != term and stem in arabic:
+            return True
+        return _fuzzy_present(term, arabic_tokens)
 
     variants = {term}
     if term.endswith("s") and len(term) >= 5:
@@ -177,7 +215,9 @@ def _term_present(language: str, term: str, arabic: str, english: str) -> bool:
         variants.add(term[:-1] + "ies")
     else:
         variants.update((term + "s", term + "es"))
-    return any(re.search(rf"\b{re.escape(v)}\b", english) for v in variants)
+    if any(re.search(rf"\b{re.escape(v)}\b", english) for v in variants):
+        return True
+    return _fuzzy_present(term, english_tokens)
 
 
 def assess_evidence(
@@ -210,32 +250,22 @@ def assess_evidence(
         return RelevanceVerdict(relevant=True)
 
     arabic, english = _haystacks(chunks)
+    arabic_tokens = set(_AR_WORD.findall(arabic))
+    english_tokens = set(_EN_WORD.findall(english))
     matched: list[str] = []
     missing: list[str] = []
     for language, term in terms:
-        if _term_present(language, term, arabic, english):
+        if _term_present(language, term, arabic, english, arabic_tokens, english_tokens):
             matched.append(term)
         else:
             missing.append(term)
 
     coverage = len(matched) / len(terms)
 
-    # The page that would anchor the answer must mention something the query
-    # asks about: a term found only in a lower-ranked page means the ranking was
-    # driven by a shared generic word, not by the query's topic.
-    top_arabic, top_english = _haystacks(chunks[:1])
-    top_hit = any(
-        _term_present(language, term, top_arabic, top_english)
-        for language, term in terms
-    )
-    if not top_hit:
-        return RelevanceVerdict(
-            relevant=False,
-            coverage=coverage,
-            missing=tuple(missing),
-            reason="top_hit_off_topic",
-        )
-
+    # No per-rank rule on purpose: titles are short and BM25 rank is noisy
+    # (a typo query ranked an unrelated page first), while the terms found
+    # anywhere in the retrieved evidence still name the topic that citations
+    # will select. Coverage alone decides.
     if not missing:
         return RelevanceVerdict(relevant=True, coverage=1.0)
 
