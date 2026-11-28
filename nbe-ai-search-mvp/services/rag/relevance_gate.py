@@ -13,8 +13,9 @@ is not about anything we indexed". Two live failure classes came from that:
 The gate asks the one question generation cannot answer for itself: do the
 retrieved pages actually contain the words that make the query about a topic?
 Query content terms (request filler, action verbs and NBE's own names
-excluded) are matched against the retrieved titles/bodies, tolerating Arabic
-inflection (light stem), English plurals and typos. If fewer than
+excluded) must be supported together by a retrieved page. Arabic inflection
+and English plurals are tolerated; typo matching uses page titles rather than
+arbitrary words in large bodies. If fewer than
 `answer_min_term_coverage` of the terms are present, the caller abstains with
 "no answer found" instead of generating from unrelated evidence.
 """
@@ -24,7 +25,7 @@ from __future__ import annotations
 import difflib
 import re
 from dataclasses import dataclass
-from typing import Protocol, Sequence
+from typing import Protocol, Sequence, TypeVar
 
 from services.search_service.keyword_rank import (
     REQUEST_FILLER_TERMS,
@@ -67,6 +68,22 @@ _EN_WORD = re.compile(r"[a-z]{3,}")
 # and a typo must not look like an unsupported topic.
 _FUZZY_CUTOFF = 0.8
 _FUZZY_MIN_LEN = 4
+
+# Standard currency names/codes are equivalent topic terms, not typos.
+_CURRENCY_NAMES = {
+    'usd': r'\b(?:usd|us dollars?|u\.s\. dollars?|american dollars?)\b',
+    'eur': r'\b(?:eur|euros?)\b',
+    'gbp': r'\b(?:gbp|pounds? sterling|british pounds?)\b',
+    'egp': r'\b(?:egp|egyptian pounds?)\b',
+    'jpy': r'\b(?:jpy|japanese yen|yens?)\b',
+}
+
+
+def _english_topics(text: str) -> str:
+    text = apply_spacing_aliases(text).lower()
+    for code, pattern in _CURRENCY_NAMES.items():
+        text = re.sub(pattern, code, text)
+    return text
 
 # Banks other than NBE. The index holds NBE pages only, so a query about one of
 # these can never be answered from it — matching a shared word ("bank", "rate")
@@ -124,6 +141,8 @@ class RelevanceVerdict:
     def abstention_reason(self) -> str:
         if self.reason == "out_of_scope_bank":
             return "out_of_scope_bank"
+        if self.reason == "ambiguous_query":
+            return "ambiguous_query"
         return "off_topic_query"
 
 
@@ -160,7 +179,7 @@ def _content_terms(query: str) -> list[tuple[str, str]]:
     seen: set[str] = set()
     for language, text in (
         ("ar", normalize_arabic(query)),
-        ("en", apply_spacing_aliases(query).lower()),
+        ("en", _english_topics(query)),
     ):
         pattern = _AR_TERM if language == "ar" else _EN_TERM
         stopwords = stopwords_ar if language == "ar" else stopwords_en
@@ -183,7 +202,7 @@ def _haystacks(chunks: Sequence[EvidenceChunk]) -> tuple[str, str]:
         f"{getattr(chunk, 'title', '') or ''}\n{getattr(chunk, 'text', '') or ''}"
         for chunk in chunks
     )
-    return normalize_arabic(raw), apply_spacing_aliases(raw).lower()
+    return normalize_arabic(raw), _english_topics(raw)
 
 
 def _fuzzy_present(term: str, tokens: set[str]) -> bool:
@@ -199,14 +218,19 @@ def _term_present(
     english: str,
     arabic_tokens: set[str],
     english_tokens: set[str],
+    *,
+    allow_fuzzy: bool = True,
 ) -> bool:
     if language == "ar":
-        if term in arabic:
+        if term in arabic_tokens:
             return True
         stem = _light_stem_ar(term)
-        if len(stem) >= 3 and stem != term and stem in arabic:
+        if len(stem) >= 3 and any(
+            _light_stem_ar(token) == stem or _light_stem_ar(token) == stem + "ا"
+            for token in arabic_tokens
+        ):
             return True
-        return _fuzzy_present(term, arabic_tokens)
+        return allow_fuzzy and _fuzzy_present(term, arabic_tokens)
 
     variants = {term}
     if term.endswith("s") and len(term) >= 5:
@@ -217,12 +241,49 @@ def _term_present(
         variants.update((term + "s", term + "es"))
     if any(re.search(rf"\b{re.escape(v)}\b", english) for v in variants):
         return True
-    return _fuzzy_present(term, english_tokens)
+    return allow_fuzzy and _fuzzy_present(term, english_tokens)
+
+
+def _page_evidence(chunks: Sequence[EvidenceChunk]) -> list[list[EvidenceChunk]]:
+    """Keep chunks of one page together without borrowing another page's topic."""
+    pages: dict[str, list[EvidenceChunk]] = {}
+    for index, chunk in enumerate(chunks):
+        # Arabic and English variants of the same product are one evidence
+        # page for code-switched queries, not unrelated topics.
+        url = getattr(chunk, "url", None)
+        key = (re.sub(r"/(?:ar|en)/", "/", url, flags=re.I) if url else None)
+        key = (key or getattr(chunk, "document_id", None)
+               or getattr(chunk, "title", None) or str(index))
+        pages.setdefault(key, []).append(chunk)
+    return list(pages.values())
+
+
+def _page_matches(
+    terms: list[tuple[str, str]], chunks: Sequence[EvidenceChunk], *, titles_only: bool = False
+) -> list[str]:
+    arabic, english = _haystacks(chunks)
+    arabic_tokens = set(_AR_WORD.findall(arabic))
+    english_tokens = set(_EN_WORD.findall(english))
+    titles = "\n".join(chunk.title or "" for chunk in chunks)
+    title_ar = normalize_arabic(titles)
+    title_en = _english_topics(titles)
+    title_ar_tokens = set(_AR_WORD.findall(title_ar))
+    title_en_tokens = set(_EN_WORD.findall(title_en))
+    if titles_only:
+        arabic, english = title_ar, title_en
+        arabic_tokens, english_tokens = title_ar_tokens, title_en_tokens
+    return [term for language, term in terms if (
+        _term_present(language, term, arabic, english, arabic_tokens, english_tokens,
+                      allow_fuzzy=False)
+        or _term_present(language, term, title_ar, title_en, title_ar_tokens, title_en_tokens)
+    )]
 
 
 def assess_evidence(
     query: str,
     chunks: Sequence[EvidenceChunk],
+    *,
+    require_topic_anchor: bool = True,
 ) -> RelevanceVerdict:
     """Judge whether `chunks` can support an answer to `query`.
 
@@ -249,27 +310,27 @@ def assess_evidence(
     if not terms:
         return RelevanceVerdict(relevant=True)
 
-    arabic, english = _haystacks(chunks)
-    arabic_tokens = set(_AR_WORD.findall(arabic))
-    english_tokens = set(_EN_WORD.findall(english))
-    matched: list[str] = []
-    missing: list[str] = []
-    for language, term in terms:
-        if _term_present(language, term, arabic, english, arabic_tokens, english_tokens):
-            matched.append(term)
-        else:
-            missing.append(term)
+    # A lone incidental body word does not identify the requested bank topic.
+    # Recognized currency codes are a deliberate exception: exchange-rate
+    # pages normally name the currency in a table rather than in the title.
+    if require_topic_anchor and len(terms) == 1 and terms[0][1] not in _CURRENCY_NAMES:
+        if not any(_page_matches(terms, page, titles_only=True) for page in _page_evidence(chunks)):
+            return RelevanceVerdict(relevant=False, coverage=0.0, reason="ambiguous_query")
 
+    # Any ranked page can establish support, but separate unrelated pages
+    # cannot collectively manufacture it. Fuzzy body matches are especially
+    # unsafe: every long page contains incidental near-neighbours.
+    matched = max((_page_matches(terms, page) for page in _page_evidence(chunks)), key=len)
+    missing = [term for _, term in terms if term not in matched]
     coverage = len(matched) / len(terms)
-
-    # No per-rank rule on purpose: titles are short and BM25 rank is noisy
-    # (a typo query ranked an unrelated page first), while the terms found
-    # anywhere in the retrieved evidence still name the topic that citations
-    # will select. Coverage alone decides.
     if not missing:
         return RelevanceVerdict(relevant=True, coverage=1.0)
 
-    if coverage < settings.answer_min_term_coverage:
+    # In a short topic phrase every word distinguishes the requested product
+    # or feature. Accepting two of three would authorize an unknown product
+    # merely because it also contains generic words such as "cash account".
+    required_coverage = 1.0 if len(terms) <= 3 else settings.answer_min_term_coverage
+    if coverage < required_coverage:
         return RelevanceVerdict(
             relevant=False,
             coverage=coverage,
@@ -281,3 +342,19 @@ def assess_evidence(
         coverage=coverage,
         missing=tuple(missing),
     )
+
+
+_Evidence = TypeVar('_Evidence', bound=EvidenceChunk)
+
+
+def supported_evidence(query: str, chunks: Sequence[_Evidence]) -> list[_Evidence]:
+    """Preserve rank order while excluding pages that cannot support the query."""
+    if not assess_evidence(query, chunks).relevant:
+        return []
+    supported_ids = {
+        id(chunk)
+        for page in _page_evidence(chunks)
+        if assess_evidence(query, page, require_topic_anchor=False).relevant
+        for chunk in page
+    }
+    return [chunk for chunk in chunks if id(chunk) in supported_ids]

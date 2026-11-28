@@ -651,6 +651,12 @@ class Orchestrator:
         suggestions: list,
         abstention_reason: str | None = None,
     ) -> str:
+        if abstention_reason == "ambiguous_query":
+            return (
+                "ممكن توضح تقصد إيه، وتحدد المنتج أو الخدمة البنكية اللي بتسأل عنها؟"
+                if language == "ar"
+                else "Please clarify what you mean and which banking product or service you are asking about."
+            )
         special = rate_guidance(query, language)
         if special:
             return special

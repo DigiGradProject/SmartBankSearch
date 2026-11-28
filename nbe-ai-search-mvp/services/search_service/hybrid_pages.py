@@ -35,7 +35,7 @@ from ingestion.embedding.vector_store import RetrievedChunk, VectorStore
 from ingestion.lexical.bm25_index import BM25Index, IndexedChunk, get_bm25_index
 from services.context_builder.builder import BuiltContext, ContextBuilder
 from services.llm_service.llm import LLMService
-from services.rag.relevance_gate import assess_evidence
+from services.rag.relevance_gate import assess_evidence, supported_evidence
 from services.rag.response_formatter import wrap_plain_answer
 from services.search_service.keyword_rank import (
     extract_query_terms,
@@ -477,6 +477,23 @@ class HybridPageSearchService:
             terms_by_language=terms_by_language,
         )
 
+        verdict = assess_evidence(query, ranked)
+        if not verdict.relevant:
+            return HybridPagesOutcome(
+                language=resolved_language,
+                bm25_available=bm25 is not None,
+                dense_candidates=len(dense_chunks),
+                bm25_candidates=len(bm25_hits),
+                fused_candidates=len(fused),
+                reranked=reranked,
+                relevance_rejected=True,
+                abstention_reason=verdict.abstention_reason,
+                retrieval_ms=round((time.perf_counter() - t0) * 1000.0, 1),
+            )
+        # Filter before page grouping/pagination so totals and subsequent
+        # pages describe supported results, not incidental dense neighbours.
+        ranked = supported_evidence(query, ranked)
+
         # Page-level dedup via the tested group_pages: it needs IndexedChunk-
         # shaped objects only for .url/.title/.text/.language fields.
         chunkish = [
@@ -574,9 +591,7 @@ class HybridPageSearchService:
         """
         t_total = time.perf_counter()
         outcome = self.search(query, language, limit=limit, offset=offset)
-        if not outcome.context_chunks or offset > 0:
-            # No retrieval evidence (or a pagination page): answers are only
-            # generated for the first page of results.
+        if not outcome.context_chunks:
             return outcome
 
         # Relevance gate: retrieval always returns *something*, so before the
@@ -606,6 +621,10 @@ class HybridPageSearchService:
                 generation_ms=None,
                 total_ms=round((time.perf_counter() - t_total) * 1000.0, 1),
             )
+
+        if offset > 0:
+            # Pagination skips generation, never the relevance check.
+            return outcome
 
         t_gen = time.perf_counter()
         try:
@@ -662,7 +681,7 @@ class HybridPageSearchService:
         Compression is OFF — the reranker already picked and ordered these
         top chunks, so the context order preserves the frozen ranking.
         """
-        window = chunks[:_HYBRID_CONTEXT_TOP_CHUNKS]
+        window = supported_evidence(query, chunks)[:_HYBRID_CONTEXT_TOP_CHUNKS]
         built = self._get_context_builder().build(query, window, compress=False)
         if not built.context_text or not built.citations:
             # Insufficient evidence, or evidence no page can be cited for —
@@ -678,11 +697,16 @@ class HybridPageSearchService:
             chunk for chunk in window if canonical_url_key(chunk.url or "") in cited_keys
         ]
         if not evidence:
-            return None, built.citations, 0.0
+            return None, [], 0.0
         if len(evidence) != len(window):
             built = self._get_context_builder().build(query, evidence, compress=False)
             if not built.context_text or not built.citations:
                 return None, [], 0.0
+
+        # The pages actually cited must support the query too; a relevant page
+        # elsewhere in the pool must not authorize unrelated answer sources.
+        if not assess_evidence(query, evidence, require_topic_anchor=False).relevant:
+            return None, [], 0.0
 
         answer, llm_confidence = await self._generate_with_hybrid_prompt(
             query,
