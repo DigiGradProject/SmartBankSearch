@@ -30,6 +30,7 @@ from __future__ import annotations
 import re
 import time
 from dataclasses import dataclass, field, replace
+from typing import Callable
 
 from ingestion.embedding.vector_store import RetrievedChunk, VectorStore
 from ingestion.lexical.bm25_index import BM25Index, IndexedChunk, get_bm25_index
@@ -564,6 +565,7 @@ class HybridPageSearchService:
         *,
         limit: int | None = None,
         offset: int = 0,
+        on_results: Callable[[HybridPagesOutcome], None] | None = None,
     ) -> HybridPagesOutcome:
         """`search` (frozen ranking) + grounded LLM answer from the top pages.
 
@@ -606,6 +608,11 @@ class HybridPageSearchService:
                 generation_ms=None,
                 total_ms=round((time.perf_counter() - t_total) * 1000.0, 1),
             )
+
+        # Publish the existing ranked pages only after the relevance gate.
+        # The callback adds transport timing; it does not change retrieval.
+        if on_results is not None:
+            on_results(outcome)
 
         t_gen = time.perf_counter()
         try:

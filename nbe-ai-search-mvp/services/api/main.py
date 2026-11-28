@@ -1,11 +1,12 @@
-from contextlib import asynccontextmanager
-
+import asyncio
+import json
 import time
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import Counter, Histogram, generate_latest
-from starlette.responses import PlainTextResponse, Response
+from starlette.responses import PlainTextResponse, Response, StreamingResponse
 
 from ingestion.embedding.vector_store import VectorStore
 from ingestion.lexical.bm25_index import get_bm25_index
@@ -138,6 +139,64 @@ def _log_hybrid_event(request: SearchRequest, outcome, total_ms: float) -> None:
         )
 
 
+def _hybrid_response(request: SearchRequest, outcome) -> SearchResponse:
+    suggestions = build_autocomplete(
+        request.query, request.language, limit=5, catalog_only=False
+    )
+    abstention = None
+    if outcome.relevance_rejected:
+        # The query names something the index cannot cover, or only matched
+        # a shared word: no answer, and the unrelated pages are withheld.
+        abstention = outcome.abstention_reason or "off_topic_query"
+    elif not outcome.results:
+        abstention = (
+            "hybrid_index_unavailable"
+            if not outcome.bm25_available and not outcome.dense_candidates
+            else "no_hybrid_matches"
+        )
+    elif outcome.answer is None:
+        # Ranked pages exist but no grounded answer (insufficient evidence
+        # or the LLM refused/failed) — pages-only response, not an outage.
+        abstention = "insufficient_context"
+    # Guidance text: when there is an answer or an abstention reason we let
+    # the answer card / reason speak; otherwise the no-results message.
+    if outcome.answer:
+        guidance = None
+    elif abstention in {"off_topic_query", "out_of_scope_bank"}:
+        guidance = orchestrator._guidance_message(
+            request.query, outcome.language, suggestions, abstention
+        )
+    elif abstention == "insufficient_context":
+        guidance = (
+            "لم نجد محتوى كافياً في الصفحات المسترجعة للإجابة، لكن هذه أفضل الصفحات المطابقة:"
+            if outcome.language == "ar"
+            else "Not enough content in the retrieved pages for an answer, but these are the best-matching pages:"
+        )
+    else:
+        guidance = (
+            "لم نجد نتائج مطابقة. جرّب كلمات مفتاحية أقل أو مختلفة."
+            if outcome.language == "ar"
+            else "No matching pages found. Try fewer or different keywords."
+        )
+    response = SearchResponse(
+        # Answer + citations first (Hybrid RAG); results keep the frozen
+        # retrieval ranking — generation never reorders them.
+        answer=outcome.answer,
+        confidence=(outcome.answer_confidence if outcome.answer else (1.0 if outcome.results else 0.0)),
+        confidence_reason="hybrid_rrf_rerank_grounded_answer" if outcome.answer else None,
+        citations=outcome.citations,
+        answered=bool(outcome.results),
+        language=outcome.language,  # type: ignore[arg-type]
+        abstention_reason=abstention,
+        suggestions=suggestions,
+        guidance=guidance,
+        mode="hybrid",
+        results=outcome.results,
+        total_results=outcome.total,
+    )
+    return response
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     logger.info("api_starting", chroma_chunks=vector_store.count())
@@ -239,60 +298,8 @@ async def search(request: SearchRequest) -> SearchResponse:
                 request.query, request.language, limit=request.limit, offset=request.offset
             )
         total_ms = (time.perf_counter() - t0) * 1000.0
-        suggestions = build_autocomplete(
-            request.query, request.language, limit=5, catalog_only=False
-        )
-        abstention = None
-        if outcome.relevance_rejected:
-            # The query names something the index cannot cover, or only matched
-            # a shared word: no answer, and the unrelated pages are withheld.
-            abstention = outcome.abstention_reason or "off_topic_query"
-        elif not outcome.results:
-            abstention = (
-                "hybrid_index_unavailable"
-                if not outcome.bm25_available and not outcome.dense_candidates
-                else "no_hybrid_matches"
-            )
-        elif outcome.answer is None:
-            # Ranked pages exist but no grounded answer (insufficient evidence
-            # or the LLM refused/failed) — pages-only response, not an outage.
-            abstention = "insufficient_context"
-        # Guidance text: when there is an answer or an abstention reason we let
-        # the answer card / reason speak; otherwise the no-results message.
-        if outcome.answer:
-            guidance = None
-        elif abstention in {"off_topic_query", "out_of_scope_bank"}:
-            guidance = orchestrator._guidance_message(
-                request.query, outcome.language, suggestions, abstention
-            )
-        elif abstention == "insufficient_context":
-            guidance = (
-                "لم نجد محتوى كافياً في الصفحات المسترجعة للإجابة، لكن هذه أفضل الصفحات المطابقة:"
-                if outcome.language == "ar"
-                else "Not enough content in the retrieved pages for an answer, but these are the best-matching pages:"
-            )
-        else:
-            guidance = (
-                "لم نجد نتائج مطابقة. جرّب كلمات مفتاحية أقل أو مختلفة."
-                if outcome.language == "ar"
-                else "No matching pages found. Try fewer or different keywords."
-            )
-        response = SearchResponse(
-            # Answer + citations first (Hybrid RAG); results keep the frozen
-            # retrieval ranking — generation never reorders them.
-            answer=outcome.answer,
-            confidence=(outcome.answer_confidence if outcome.answer else (1.0 if outcome.results else 0.0)),
-            confidence_reason="hybrid_rrf_rerank_grounded_answer" if outcome.answer else None,
-            citations=outcome.citations,
-            answered=bool(outcome.results),
-            language=outcome.language,  # type: ignore[arg-type]
-            abstention_reason=abstention,
-            suggestions=suggestions,
-            guidance=guidance,
-            mode="hybrid",
-            results=outcome.results,
-            total_results=outcome.total,
-        )
+        response = _hybrid_response(request, outcome)
+        abstention = response.abstention_reason
         SEARCH_REQUESTS.labels(answered=str(response.answered).lower(), mode="hybrid").inc()
         if abstention:
             ABSTENTION_COUNT.labels(reason=abstention).inc()
@@ -305,6 +312,56 @@ async def search(request: SearchRequest) -> SearchResponse:
     if not response.answered and response.abstention_reason:
         ABSTENTION_COUNT.labels(reason=response.abstention_reason).inc()
     return response
+
+
+@app.post("/v1/search/stream")
+async def search_stream(request: SearchRequest) -> StreamingResponse:
+    """Emit gated ranked pages, then the final answer over one retrieval run."""
+    if request.mode != "hybrid" or request.offset:
+        raise HTTPException(status_code=422, detail="Streaming supports the first hybrid results page")
+
+    async def events():
+        queue = asyncio.Queue()
+
+        def publish(outcome):
+            queue.put_nowait({"type": "results", "data": {
+                "results": [page.model_dump() for page in outcome.results],
+                "total_results": outcome.total,
+                "language": outcome.language,
+            }})
+
+        async def run():
+            started = time.perf_counter()
+            try:
+                with HYBRID_LATENCY.time():
+                    outcome = await hybrid_page_search.search_with_answer(
+                        request.query, request.language, limit=request.limit,
+                        on_results=publish,
+                    )
+                response = _hybrid_response(request, outcome)
+                SEARCH_REQUESTS.labels(answered=str(response.answered).lower(), mode="hybrid").inc()
+                if response.abstention_reason:
+                    ABSTENTION_COUNT.labels(reason=response.abstention_reason).inc()
+                _log_hybrid_event(request, outcome, (time.perf_counter() - started) * 1000)
+                queue.put_nowait({"type": "complete", "data": response.model_dump()})
+            except Exception:
+                logger.exception("hybrid_stream_failed")
+                queue.put_nowait({"type": "error"})
+
+        task = asyncio.create_task(run())
+        try:
+            while True:
+                event = await queue.get()
+                yield json.dumps(event, ensure_ascii=False) + "\n"
+                if event["type"] in ("complete", "error"):
+                    break
+        finally:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
+
+    return StreamingResponse(events(), media_type="application/x-ndjson",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
 
 @app.post("/v1/feedback", response_model=FeedbackResponse)

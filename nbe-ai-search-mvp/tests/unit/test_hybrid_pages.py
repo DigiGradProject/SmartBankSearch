@@ -444,11 +444,57 @@ def test_search_with_answer_returns_frozen_pages_plus_answer():
     query, chunk_ids = builder.calls[0]
     assert chunk_ids == ["a", "b"]
     assert query == "platinum"
-    # The ranked page list below the answer is the source list — the LLM's
-    # "### Source" section must be stripped from the hybrid answer.
+    # Ranked pages provide the sources; generation must not duplicate them.
     assert "### Source" not in outcome.answer
-    # Latency bookkeeping split.
     assert outcome.generation_ms is not None and outcome.total_ms is not None
+
+
+def test_progressive_results_arrive_before_generation_finishes():
+    async def scenario():
+        released = asyncio.Event()
+        published = asyncio.Event()
+        previews = []
+
+        class WaitingLLM(_FakeLLM):
+            async def generate_answer(self, *args):
+                assert published.is_set()
+                await released.wait()
+                return await super().generate_answer(*args)
+
+        svc = _rag_service(llm=WaitingLLM(), builder=_FakeContextBuilder())
+
+        def publish(outcome):
+            previews.append(outcome)
+            published.set()
+
+        task = asyncio.create_task(svc.search_with_answer("platinum", "en", on_results=publish))
+        await asyncio.wait_for(published.wait(), 1)
+        assert not task.done()
+        assert previews[0].results and previews[0].answer is None
+        released.set()
+        final = await task
+        assert final.answer
+        assert final.results == previews[0].results
+
+    asyncio.run(scenario())
+
+
+def test_progressive_results_survive_generation_failure():
+    svc = _rag_service(llm=_FakeLLM(fail=True), builder=_FakeContextBuilder())
+    previews = []
+    final = asyncio.run(svc.search_with_answer("platinum", "en", on_results=previews.append))
+    assert len(previews) == 1
+    assert final.results == previews[0].results
+    assert final.answer is None
+
+
+def test_progressive_results_do_not_publish_rejected_pages():
+    svc = _rag_service(llm=_FakeLLM(), builder=_FakeContextBuilder())
+    previews = []
+    final = asyncio.run(svc.search_with_answer("CIB savings account", "en", on_results=previews.append))
+    assert final.relevance_rejected
+    assert final.results == []
+    assert previews == []
 
 
 

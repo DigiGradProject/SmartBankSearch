@@ -312,6 +312,8 @@ export default function App() {
   const [hybridGuidance, setHybridGuidance] = useState<string | null>(null);
   const [hybridCitations, setHybridCitations] = useState<Citation[]>([]);
   const [hybridConfidence, setHybridConfidence] = useState(0);
+  const [answerLoading, setAnswerLoading] = useState(false);
+  const searchController = useRef<AbortController | null>(null);
   const blurTimeoutRef = useRef<number | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const searchBoxRef = useRef<HTMLDivElement | null>(null);
@@ -325,6 +327,13 @@ export default function App() {
   const isArabic = useMemo(() => /[\u0600-\u06FF]/.test(query), [query]);
   const uiLang: "en" | "ar" = langOverride ?? (isArabic ? "ar" : "en");
   const ar = uiLang === "ar";
+
+  useEffect(() => {
+    searchController.current?.abort();
+    setLoading(false);
+    setAnswerLoading(false);
+    return () => searchController.current?.abort();
+  }, [mode]);
 
   useEffect(() => {
     document.documentElement.lang = uiLang;
@@ -433,7 +442,12 @@ export default function App() {
   }, [query, mode]);
 
   async function runSearch(searchQuery: string, searchMode: SearchMode = mode) {
+    searchController.current?.abort();
+    const controller = new AbortController();
+    searchController.current = controller;
+    let receivedPages = false;
     setLoading(true);
+    setAnswerLoading(false);
     setError(null);
     setResult(null);
     setTradResults([]);
@@ -448,13 +462,15 @@ export default function App() {
     setHybridConfidence(0);
     setFeedbackSent(null);
     setLastSubmittedQuery(searchQuery);
+    setQuery(searchQuery);
     setShowAutocomplete(false);
 
     const traditional = searchMode === "traditional";
     const hybrid = searchMode === "hybrid";
     try {
-      const response = await fetch(`${API_BASE}/v1/search`, {
+      const response = await fetch(`${API_BASE}${hybrid ? "/v1/search/stream" : "/v1/search"}`, {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
           traditional || hybrid
@@ -465,7 +481,56 @@ export default function App() {
       if (!response.ok) {
         throw new Error(`Search failed (${response.status})`);
       }
+      if (hybrid) {
+        const reader = response.body?.getReader();
+        if (!reader) throw new Error("Search response is unavailable");
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let completed = false;
+        const handleEvent = (line: string) => {
+          if (!line.trim() || controller.signal.aborted) return;
+          const event = JSON.parse(line) as { type: string; data: SearchResponse };
+          if (event.type === "error") throw new Error("Answer unavailable");
+          if (event.type === "results" || event.type === "complete") {
+            const payload = event.data;
+            receivedPages = true;
+            setHybridResults(payload.results ?? []);
+            setHybridTotal(payload.total_results ?? 0);
+            setHybridNoResults((payload.results ?? []).length === 0);
+            setLoading(false);
+            setAnswerLoading(event.type === "results");
+            if (event.type === "complete") {
+              completed = true;
+              setHybridAnswer(payload.answer ?? null);
+              setHybridGuidance(payload.guidance ?? null);
+              setHybridCitations(payload.citations ?? []);
+              setHybridConfidence(payload.answer ? payload.confidence : 0);
+            }
+          }
+        };
+        try {
+          while (true) {
+            const { value, done } = await reader.read();
+            if (controller.signal.aborted) return;
+            buffer += decoder.decode(value, { stream: !done });
+            let newline: number;
+            while ((newline = buffer.indexOf("\n")) >= 0) {
+              const line = buffer.slice(0, newline);
+              buffer = buffer.slice(newline + 1);
+              handleEvent(line);
+            }
+            if (done) break;
+          }
+          if (buffer.trim()) handleEvent(buffer);
+          if (!completed) throw new Error("Search response interrupted");
+        } finally {
+          await reader.cancel();
+          reader.releaseLock();
+        }
+        return;
+      }
       const payload = (await response.json()) as SearchResponse;
+      if (controller.signal.aborted) return;
       if (traditional) {
         setTradResults(payload.results ?? []);
         setTradTotal(payload.total_results ?? 0);
@@ -484,9 +549,17 @@ export default function App() {
       }
       setQuery(searchQuery);
     } catch {
-      setError(isArabic ? "يرجى إعادة المحاولة." : "Please try your search again.");
+      if (controller.signal.aborted) return;
+      if (hybrid && receivedPages) {
+        setHybridGuidance(isArabic ? "تعذّر تجهيز الإجابة. يمكنك تصفح الصفحات أدناه." : "The answer could not be prepared. You can browse the pages below.");
+      } else {
+        setError(isArabic ? "يرجى إعادة المحاولة." : "Please try your search again.");
+      }
     } finally {
-      setLoading(false);
+      if (searchController.current === controller && !controller.signal.aborted) {
+        setLoading(false);
+        setAnswerLoading(false);
+      }
     }
   }
 
@@ -500,7 +573,7 @@ export default function App() {
 
   async function loadMorePageResults(listMode: "traditional" | "hybrid") {
     const current = listMode === "traditional" ? tradResults : hybridResults;
-    if (loading || current.length === 0) return;
+    if (loading || answerLoading || current.length === 0) return;
     setLoading(true);
     setError(null);
     try {
@@ -940,6 +1013,15 @@ export default function App() {
               )}
 
               {/* --- Hybrid RAG: grounded answer + citations FIRST --- */}
+              {mode === "hybrid" && answerLoading && (
+                <div className="loading-state" role="status" aria-live="polite">
+                  <span className="loading-orb" aria-hidden="true"><IconSparkle size={20} /></span>
+                  <strong>{ar ? "النتائج جاهزة، جارٍ تجهيز الإجابة..." : "Results are ready. Preparing your answer..."}</strong>
+                </div>
+              )}
+              {mode === "hybrid" && !loading && !answerLoading && !hybridAnswer && hybridGuidance && hybridResults.length > 0 && (
+                <div className="notice-state" role="status">{hybridGuidance}</div>
+              )}
               {mode === "hybrid" && !loading && !error && hybridAnswer && (
                 <article className="result hybrid-answer" aria-live="polite">
                   <div className="result-heading">
@@ -1039,6 +1121,7 @@ export default function App() {
                     <button
                       type="button"
                       className="load-more"
+                      disabled={answerLoading || loading}
                       onClick={() => void loadMoreHybrid()}
                     >
                       {ar ? "عرض المزيد من النتائج" : "Load more results"}
