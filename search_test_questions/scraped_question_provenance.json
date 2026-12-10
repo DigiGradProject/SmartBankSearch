@@ -1,0 +1,29 @@
+{
+  "corpus_path": "/home/jovyan/search/SmartBankSearch_main/nbe-scrape-cleaner/output/documents.jsonl",
+  "corpus_sha256": "5438c89b2e8f653c0ea831aaef69e894812f4473ee08e18f10df53a07abad126",
+  "corpus_documents": 688,
+  "question_count": 200,
+  "arabic_questions": 100,
+  "english_questions": 100,
+  "bilingual_pairs": 100,
+  "unique_evidence_documents": 24,
+  "categories": {
+    "current_account_faq": 6,
+    "bank_history": 4,
+    "credit_cards": 24,
+    "certificates": 16,
+    "savings_accounts": 20,
+    "auto_loan": 5,
+    "meeza": 4,
+    "prepaid_cards": 4,
+    "installments": 4,
+    "digital_banking": 5,
+    "branch_appointments": 5,
+    "financial_inclusion": 3
+  },
+  "evidence_validation": "Every supporting_excerpt is an exact substring of the recorded scraped document. Semantic question-answer alignment remains an AI-authored draft for human review.",
+  "source_language": "en",
+  "arabic_question_grounding": "Arabic paraphrases grounded in the same English evidence; cross-language retrieval tests. Arabic counterpart URLs supplied when available.",
+  "scope": "Scraped snapshot, not live banking facts. Not a human-validated or frozen benchmark.",
+  "execution": "No app requests executed."
+}

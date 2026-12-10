@@ -1,0 +1,1013 @@
+200 QUESTIONS BASED ON THE ACTUAL SCRAPED NBE CORPUS
+100 Arabic + 100 English; 100 bilingual pairs.
+
+كل سؤال مرتبط بنص فعلي في ملف documents.jsonl. ليست هذه أسئلة عامة مفترضة.
+المرجع هو النسخة المجمعة بتاريخ 20 أغسطس 2026، وليس ضمانًا لسريان الشروط أو الأسعار حاليًا.
+المقاطع الداعمة هنا من الصفحات الإنجليزية الفعلية؛ الأسئلة العربية تختبر أيضًا الاسترجاع عبر اللغات.
+روابط الصفحات العربية المقابلة موجودة في CSV عند توفرها، لكن لم تُستخدم كدليل بديل بلا مراجعة.
+المجموعة مسودة مولدة بالذكاء الاصطناعي مع تحقق آلي من وجود كل مقطع في المصدر؛ لم تُعتمد بشريًا.
+لم يتم إرسال هذه الأسئلة للتطبيق في هذا العمل. اختبار الوضعين يعني 400 طلب.
+
+الأسئلة العربية
+
+Q001 [P001] إيه تعريف الحساب الجاري؟
+Source: Accounts FAQs
+https://www.nbe.com.eg/NBE/E/#/EN/AccountsFAQs
+Evidence: Current accounts are demand deposits that provide accessible and unconditional cash deposit/ withdrawal into/from the account at any time.
+
+Q002 [P002] مين يحق له فتح حساب جاري؟
+Source: Accounts FAQs
+https://www.nbe.com.eg/NBE/E/#/EN/AccountsFAQs
+Evidence: Who are the persons entitled to open a current account? | Natural and legal persons.
+
+Q003 [P003] إيه الحد الأدنى لفتح الحساب الجاري للأفراد وللشركات بالعملة المحلية؟
+Source: Accounts FAQs
+https://www.nbe.com.eg/NBE/E/#/EN/AccountsFAQs
+Evidence: Minimum limit for account opening in local currency: EGP 2500 (individual) and EGP 5,000 (corporate)
+
+Q004 [P004] هل لازم إثبات مصدر الدخل عند فتح حساب جاري؟
+Source: Accounts FAQs
+https://www.nbe.com.eg/NBE/E/#/EN/AccountsFAQs
+Evidence: Is it necessary to submit a proof of income source upon opening a current account? | Yes, it is necessary to submit a proof of income source as per the decision of the Central Bank of Egypt.
+
+Q005 [P005] هل ينفع أطلب دفتر شيكات مرتبط بالحساب الجاري؟
+Source: Accounts FAQs
+https://www.nbe.com.eg/NBE/E/#/EN/AccountsFAQs
+Evidence: Is it allowed to order a cheque book linked to the current account? | Yes, you may order a cheque book linked to the account as per the applicable procedures.
+
+Q006 [P006] إيه البيانات المستخدمة لاستقبال حوالة على الحساب الجاري؟
+Source: Accounts FAQs
+https://www.nbe.com.eg/NBE/E/#/EN/AccountsFAQs
+Evidence: You may receive remittances on the account via the account number and the SWIFT code of the branch holding the account.
+
+Q007 [P007] إمتى اتأسس البنك الأهلي المصري، وبأي رأس مال؟
+Source: About Us
+https://www.nbe.com.eg/NBE/E/#/EN/AboutUS
+Evidence: The National Bank of Egypt (NBE) was established on the 25th of June 1898, as an Egyptian joint stock company, with a capital of GBP 1 mn.
+
+Q008 [P008] لحد أي سنة كان البنك الأهلي بيقوم بوظائف البنك المركزي؟
+Source: About Us
+https://www.nbe.com.eg/NBE/E/#/EN/AboutUS
+Evidence: It was the first bank to issue banknotes in Egypt, as it assumed the functions of the central bank until 1960.
+
+Q009 [P009] من أي تاريخ استمر البنك الأهلي كبنك تجاري فقط؟
+Source: About Us
+https://www.nbe.com.eg/NBE/E/#/EN/AboutUS
+Evidence: As of January 1, 1961, NBE continued to act purely as a commercial bank, becoming the oldest commercial bank in Egypt.
+
+Q010 [P010] كانت حصة البنك السوقية من الودائع والقروض كام في ديسمبر 2024؟
+Source: About Us
+https://www.nbe.com.eg/NBE/E/#/EN/AboutUS
+Evidence: In December 2024, NBE commanded a market share of 36.8% in terms of deposits and 47.5% in terms of loans.
+
+Q011 [P011] إيه الحد الائتماني الأقصى لبطاقة فيزا إنفينيت؟ وضح المضمون وغير المضمون لو مذكورين.
+Source: National Bank of Egypt - Visa Infinite
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2218703%22%7D
+Evidence: Maximum Credit Limit | 3,000,000 | EGP (Secured) | 1,500,000 | EGP (Unsecured)
+
+Q012 [P012] فترة السماح لبطاقة فيزا إنفينيت كام يوم، وبتطبق على إيه؟
+Source: National Bank of Egypt - Visa Infinite
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2218703%22%7D
+Evidence: Grace Period | up to 57 days | for purchases only
+
+Q013 [P013] إيه رسوم أو إعفاءات البطاقات الإضافية لبطاقة فيزا إنفينيت؟
+Source: National Bank of Egypt - Visa Infinite
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2218703%22%7D
+Evidence: Additional Card Fees | 1000
+
+Q014 [P014] بطاقة فيزا إنفينيت بتكسب كام نقطة أهلي بوينتس لكل جنيه مشتريات؟
+Source: National Bank of Egypt - Visa Infinite
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2218703%22%7D
+Evidence: AlAhly Points Program | Gains 2 points for each Egyptian pound spent in Purchases
+
+Q015 [P015] إيه الحد الائتماني الأقصى لبطاقة ماستركارد وورلد إيليت؟ وضح المضمون وغير المضمون لو مذكورين.
+Source: National Bank of Egypt - Mastercard World Elite
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2217670%22%7D
+Evidence: Maximum Credit Limit | 3,000,000 | EGP (Secured) | 1,500,000 | EGP (Unsecured)
+
+Q016 [P016] فترة السماح لبطاقة ماستركارد وورلد إيليت كام يوم، وبتطبق على إيه؟
+Source: National Bank of Egypt - Mastercard World Elite
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2217670%22%7D
+Evidence: Grace Period | up to 57 days | for purchases only
+
+Q017 [P017] إيه رسوم أو إعفاءات البطاقات الإضافية لبطاقة ماستركارد وورلد إيليت؟
+Source: National Bank of Egypt - Mastercard World Elite
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2217670%22%7D
+Evidence: Additional Card Fees | 1000
+
+Q018 [P018] بطاقة ماستركارد وورلد إيليت بتكسب كام نقطة أهلي بوينتس لكل جنيه مشتريات؟
+Source: National Bank of Egypt - Mastercard World Elite
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2217670%22%7D
+Evidence: AlAhly Points Program | Gains 2 points for each Egyptian pound spent in Purchases
+
+Q019 [P019] إيه الحد الائتماني الأقصى لبطاقة فيزا بلاتينم؟ وضح المضمون وغير المضمون لو مذكورين.
+Source: National Bank of Egypt - Visa Platinum
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%226321%22%7D
+Evidence: Maximum Credit Limit | 250,000 | EGP
+
+Q020 [P020] فترة السماح لبطاقة فيزا بلاتينم كام يوم، وبتطبق على إيه؟
+Source: National Bank of Egypt - Visa Platinum
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%226321%22%7D
+Evidence: Grace Period | up to 57 days | for purchases only
+
+Q021 [P021] إيه رسوم أو إعفاءات البطاقات الإضافية لبطاقة فيزا بلاتينم؟
+Source: National Bank of Egypt - Visa Platinum
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%226321%22%7D
+Evidence: Additional Card Fees | 2 Free
+
+Q022 [P022] بطاقة فيزا بلاتينم بتكسب كام نقطة أهلي بوينتس لكل جنيه مشتريات؟
+Source: National Bank of Egypt - Visa Platinum
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%226321%22%7D
+Evidence: AlAhly Points Program | Gains a point and a half for each Egyptian pound spent in Purchases
+
+Q023 [P023] إيه الحد الائتماني الأقصى لبطاقة ماستركارد بلاتينم؟ وضح المضمون وغير المضمون لو مذكورين.
+Source: National Bank of Egypt - Mastercard Platinum
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%226322%22%7D
+Evidence: Maximum Credit Limit | 250,000 | EGP
+
+Q024 [P024] فترة السماح لبطاقة ماستركارد بلاتينم كام يوم، وبتطبق على إيه؟
+Source: National Bank of Egypt - Mastercard Platinum
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%226322%22%7D
+Evidence: Grace Period | up to 57 days | for purchases only
+
+Q025 [P025] إيه رسوم أو إعفاءات البطاقات الإضافية لبطاقة ماستركارد بلاتينم؟
+Source: National Bank of Egypt - Mastercard Platinum
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%226322%22%7D
+Evidence: Additional Card Fees | 2 Free
+
+Q026 [P026] بطاقة ماستركارد بلاتينم بتكسب كام نقطة أهلي بوينتس لكل جنيه مشتريات؟
+Source: National Bank of Egypt - Mastercard Platinum
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%226322%22%7D
+Evidence: AlAhly Points Program | Gains a point and a half for each Egyptian pound spent in Purchases
+
+Q027 [P027] إيه الحد الائتماني الأقصى لبطاقة ماستركارد وورلد؟ وضح المضمون وغير المضمون لو مذكورين.
+Source: National Bank of Egypt - Mastercard World
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2217669%22%7D
+Evidence: Maximum Credit Limit | 500,000 | EGP
+
+Q028 [P028] فترة السماح لبطاقة ماستركارد وورلد كام يوم، وبتطبق على إيه؟
+Source: National Bank of Egypt - Mastercard World
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2217669%22%7D
+Evidence: Grace Period | up to 57 days | for purchases only
+
+Q029 [P029] إيه رسوم أو إعفاءات البطاقات الإضافية لبطاقة ماستركارد وورلد؟
+Source: National Bank of Egypt - Mastercard World
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2217669%22%7D
+Evidence: Additional Card Fees | 1000
+
+Q030 [P030] بطاقة ماستركارد وورلد بتكسب كام نقطة أهلي بوينتس لكل جنيه مشتريات؟
+Source: National Bank of Egypt - Mastercard World
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2217669%22%7D
+Evidence: AlAhly Points Program | Gains 1.75 points for each Egyptian pound spent in Purchases
+
+Q031 [P031] إيه الحد الائتماني الأقصى لبطاقة ماستركارد تيتانيوم؟ وضح المضمون وغير المضمون لو مذكورين.
+Source: National Bank of Egypt - Mastercard Titanium
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2216583%22%7D
+Evidence: Maximum Credit Limit | 49,999 | EGP
+
+Q032 [P032] فترة السماح لبطاقة ماستركارد تيتانيوم كام يوم، وبتطبق على إيه؟
+Source: National Bank of Egypt - Mastercard Titanium
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2216583%22%7D
+Evidence: Grace Period | up to 55 days | for purchases only
+
+Q033 [P033] إيه رسوم أو إعفاءات البطاقات الإضافية لبطاقة ماستركارد تيتانيوم؟
+Source: National Bank of Egypt - Mastercard Titanium
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2216583%22%7D
+Evidence: Additional Card Fees | 1 Free
+
+Q034 [P034] بطاقة ماستركارد تيتانيوم بتكسب كام نقطة أهلي بوينتس لكل جنيه مشتريات؟
+Source: National Bank of Egypt - Mastercard Titanium
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2216583%22%7D
+Evidence: AlAhly Points Program | Gains point for each Egyptian pound spent in Purchases
+
+Q035 [P035] إيه الحد الأدنى لشراء الشهادة البلاتينية ذات العائد الثابت ومضاعفاته؟
+Source: National Bank of Egypt - Platinum Certificate 3 Years
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2216643%22%7D
+Evidence: Minimum Amount | 1000 | EGP | and multiplies
+
+Q036 [P036] إيه فترة الانتظار قبل الاسترداد المبكر لـالشهادة البلاتينية ذات العائد الثابت؟
+Source: National Bank of Egypt - Platinum Certificate 3 Years
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2216643%22%7D
+Evidence: Redemption | Can't be redeemed before 6 months as of the business day following the date of purchase. | The certificate may be prematurely redeemed in accordance with the rules announced at NBE and It is fully redeemable at its maturity date with its nominal value.
+
+Q037 [P037] هل ينفع الاقتراض أو إصدار بطاقة ائتمان بضمان الشهادة البلاتينية ذات العائد الثابت؟
+Source: National Bank of Egypt - Platinum Certificate 3 Years
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2216643%22%7D
+Evidence: Borrowing | Borrow against these certificates from any NBE branch in accordance with the applicable instructions. | Credit cards can be issued against the certificate.
+
+Q038 [P038] من إمتى يبدأ احتساب العائد على الشهادة البلاتينية ذات العائد الثابت؟
+Source: National Bank of Egypt - Platinum Certificate 3 Years
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2216643%22%7D
+Evidence: Interest accrued as of the following business day of purchase.
+
+Q039 [P039] إيه الحد الأدنى لشراء الشهادة البلاتينية ذات العائد المتدرج الشهري ومضاعفاته؟
+Source: National Bank of Egypt - Platinum Certificate With Monthly Step Down Interest
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2218780%22%7D
+Evidence: Minimum Amount | 1000 | EGP | and multiplies
+
+Q040 [P040] إيه فترة الانتظار قبل الاسترداد المبكر لـالشهادة البلاتينية ذات العائد المتدرج الشهري؟
+Source: National Bank of Egypt - Platinum Certificate With Monthly Step Down Interest
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2218780%22%7D
+Evidence: Redemption | Can't be redeemed before 6 months as of the business day following the date of purchase. | The certificate may be prematurely redeemed in accordance with the rules announced at NBE and It is fully redeemable at its maturity date with its nominal value.
+
+Q041 [P041] هل ينفع الاقتراض أو إصدار بطاقة ائتمان بضمان الشهادة البلاتينية ذات العائد المتدرج الشهري؟
+Source: National Bank of Egypt - Platinum Certificate With Monthly Step Down Interest
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2218780%22%7D
+Evidence: Borrowing | Borrow against these certificates from any NBE branch in accordance with the applicable instructions. | Credit cards can be issued against the certificate.
+
+Q042 [P042] من إمتى يبدأ احتساب العائد على الشهادة البلاتينية ذات العائد المتدرج الشهري؟
+Source: National Bank of Egypt - Platinum Certificate With Monthly Step Down Interest
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2218780%22%7D
+Evidence: Interest accrued as of the following business day of purchase.
+
+Q043 [P043] إيه الحد الأدنى لشراء الشهادة البلاتينية ذات العائد المتدرج السنوي ومضاعفاته؟
+Source: National Bank of Egypt - Platinum Certificate With Annual Step Down Interest
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2218827%22%7D
+Evidence: Minimum Amount | 1000 | EGP | and multiplies
+
+Q044 [P044] إيه فترة الانتظار قبل الاسترداد المبكر لـالشهادة البلاتينية ذات العائد المتدرج السنوي؟
+Source: National Bank of Egypt - Platinum Certificate With Annual Step Down Interest
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2218827%22%7D
+Evidence: Redemption | Can't be redeemed before 6 months as of the business day following the date of purchase. | The certificate may be prematurely redeemed in accordance with the rules announced at NBE and It is fully redeemable at its maturity date with its nominal value.
+
+Q045 [P045] هل ينفع الاقتراض أو إصدار بطاقة ائتمان بضمان الشهادة البلاتينية ذات العائد المتدرج السنوي؟
+Source: National Bank of Egypt - Platinum Certificate With Annual Step Down Interest
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2218827%22%7D
+Evidence: Borrowing | Borrow against these certificates from any NBE branch in accordance with the applicable instructions. | Credit cards can be issued against the certificate.
+
+Q046 [P046] من إمتى يبدأ احتساب العائد على الشهادة البلاتينية ذات العائد المتدرج السنوي؟
+Source: National Bank of Egypt - Platinum Certificate With Annual Step Down Interest
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2218827%22%7D
+Evidence: Interest accrued as of the following business day of purchase.
+
+Q047 [P047] إيه الحد الأدنى لشراء الشهادة الخماسية ومضاعفاته؟
+Source: National Bank of Egypt - Five Years CD
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%226%22%7D
+Evidence: Minimum Amount | 1000 | EGP | and multiplies
+
+Q048 [P048] إيه فترة الانتظار قبل الاسترداد المبكر لـالشهادة الخماسية؟
+Source: National Bank of Egypt - Five Years CD
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%226%22%7D
+Evidence: Redemption | The Certificate not be redeemed before 6 months from the date of its validity . | The certificate may be prematurely redeemed in accordance with the rules announced at NBE and It is fully redeemable at its maturity date with its nominal value.
+
+Q049 [P049] هل ينفع الاقتراض أو إصدار بطاقة ائتمان بضمان الشهادة الخماسية؟
+Source: National Bank of Egypt - Five Years CD
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%226%22%7D
+Evidence: Borrowing | borrow against these certificates from any NBE branch in accordance with the applicable regulations. | Credit cards can be issued against the certificate.
+
+Q050 [P050] من إمتى يبدأ احتساب العائد على الشهادة الخماسية؟
+Source: National Bank of Egypt - Five Years CD
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%226%22%7D
+Evidence: Interest accrued as of the following month of purchase month.
+
+Q051 [P051] إيه الحد الأدنى المعتاد لفتح حساب التوفير العادي؟ واذكر إعفاء الفتح الرقمي لو موجود في الصفحة.
+Source: National Bank of Egypt - Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226204%22%7D
+Evidence: National Bank of Egypt - Saving Account | Features | Minimum amount for account opening | 5,000 | EGP | Minimum amount for interest accrual | 10,001 | Persons entitled to holding accounts | Egyptians | Foreigners | Minors (in their name under custody/guardianship/ Endownment) | Interest Rate | Monthly Return up to | 11.30% | Quarterly Return up to | 11.35% | Semi-Annually Return up to | 11.40% | Annually Return up to | 11.50% | Required Documents | Copy of ID card / Passport | Birth certificates for minors. | Other Features | Flexibility of interest disbursement. | Joint Accounts | Internet banking | Debit Card for Cash & Shopping | Enjoy exemption from account opening fees and minimum account opening requirements when you open your account through AL- Ahly net / AL Ahly mobile | Tiers / Interest Frequency | Monthly | Quarterly | Semi-Annually | Annually | Up to 10,000 | 0% | From 10,001 to 100,000EGP | 7.50% | 7.55% | 7.60% | 7.70% | From 100,001 to 500,000 EGP | 7.75% | 7.85% | 7.90% | 8.00% | From 500,001 to 2,000,000 EGP | 8.50% | 8.60% | 8.75% | 9% | From 2,000,001 to 5,000,000 EGP | 9.30% | 9.35% | 9.40% | 9.50% | From 5,000,001 to 10,000,000 EGP | 10.30% | 10.35% | 10.40% | 10.50% | From 10,000,001 to 20,000,000 EGP | 10.80% | 10.85% | 10.90% | 11.00% | More than 20 Million EGP
+
+Q052 [P052] إيه الحد الأدنى لاحتساب العائد على حساب التوفير العادي؟
+Source: National Bank of Egypt - Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226204%22%7D
+Evidence: Minimum amount for interest accrual | 10,001
+
+Q053 [P053] إيه المستندات المطلوبة لحساب التوفير العادي، بما فيها مستندات القُصّر؟
+Source: National Bank of Egypt - Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226204%22%7D
+Evidence: Required Documents | Copy of ID card / Passport | Birth certificates for minors.
+
+Q054 [P054] مين يحق له فتح حساب التوفير العادي؟
+Source: National Bank of Egypt - Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226204%22%7D
+Evidence: Persons entitled to holding accounts | Egyptians | Foreigners | Minors (in their name under custody/guardianship/ Endownment)
+
+Q055 [P055] إيه الحد الأدنى المعتاد لفتح حساب توفير المدخر الصغير؟ واذكر إعفاء الفتح الرقمي لو موجود في الصفحة.
+Source: National Bank of Egypt - Small Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226259%22%7D
+Evidence: National Bank of Egypt - Small Saving Account | Features | Minimum amount for account opening | 1000 | EGP | Minimum amount for interest accrual | 3001 | Persons entitled to holding accounts | Egyptians | Minors (in their name under custody/guardianship/ Endownment) | Interest Rate | Annually up to | 8.75 % | Required Documents | Copy of ID card / Passport | Birth certificates for minors. | Other Features | Joint accounts are allowed (more than one account-holder). | Favourable interest rate for an amount up to EGP 30,000. | Internet Banking | Debit Card for cash and shopping | Enjoy exemption from account opening fees and minimum account opening requirements when you open your account through AL- Ahly net / AL Ahly mobile. | Tiers | Up to 3,000 EGP | 0% | From 3,001 to 30,000 EGP. | 8.75% | From 30,001 to 50,000 EGP. | 7.75% | From 50,001 to 100,000 EGP. | 7.00% | More than 100,000 EGP. | 6.50%
+
+Q056 [P056] إيه الحد الأدنى لاحتساب العائد على حساب توفير المدخر الصغير؟
+Source: National Bank of Egypt - Small Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226259%22%7D
+Evidence: Minimum amount for interest accrual | 3001
+
+Q057 [P057] هل حساب توفير المدخر الصغير يسمح بحساب مشترك؟
+Source: National Bank of Egypt - Small Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226259%22%7D
+Evidence: Joint accounts are allowed (more than one account-holder).
+
+Q058 [P058] لحد أي مبلغ بيقدم حساب المدخر الصغير عائدًا مميزًا حسب النص؟
+Source: National Bank of Egypt - Small Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226259%22%7D
+Evidence: Favourable interest rate for an amount up to EGP 30,000.
+
+Q059 [P059] إيه الحد الأدنى المعتاد لفتح حساب توفير المعاش؟ واذكر إعفاء الفتح الرقمي لو موجود في الصفحة.
+Source: National Bank of Egypt - Pension Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226352%22%7D
+Evidence: National Bank of Egypt - Pension Saving Account | Features | Minimum amount for account opening | 5000 | EGP | Minimum amount for interest accrual | 1000 | Persons entitled to holding accounts | Egyptians | Interest Rate | Monthly | 11.50 % | Required Documents | Copy of ID card / Passport | A letter from the employer addressed to the Bank indicating the amount of end of service benefits. | Other Features | Pension amount can be transferred to the account. | The maximum balance amount is one million EGP , or the value of end of service benefits, whichever is less. | Internet banking | Debit Card for Cash & Shopping
+
+Q060 [P060] إيه الحد الأدنى لاحتساب العائد على حساب توفير المعاش؟
+Source: National Bank of Egypt - Pension Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226352%22%7D
+Evidence: Minimum amount for interest accrual | 1000
+
+Q061 [P061] إيه المستندات المطلوبة لفتح حساب توفير المعاش؟
+Source: National Bank of Egypt - Pension Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226352%22%7D
+Evidence: Required Documents | Copy of ID card / Passport | A letter from the employer addressed to the Bank indicating the amount of end of service benefits.
+
+Q062 [P062] إيه الحد الأقصى لرصيد حساب توفير المعاش وعلاقته بمكافأة نهاية الخدمة؟
+Source: National Bank of Egypt - Pension Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226352%22%7D
+Evidence: The maximum balance amount is one million EGP , or the value of end of service benefits, whichever is less.
+
+Q063 [P063] إيه الحد الأدنى المعتاد لفتح حساب توفير المستقبل؟ واذكر إعفاء الفتح الرقمي لو موجود في الصفحة.
+Source: National Bank of Egypt - Al Mostakabal Saving
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226353%22%7D
+Evidence: National Bank of Egypt - Al Mostakabal Saving | Features | Minimum amount for account opening | No minimum required | Minimum amount for interest accrual | 3001 | Persons entitled to holding accounts | Starting from 15 year with no age limit | Interest Rate | Monthly Return up to | 7.50 % | Quarterly Return up to | 7.60 % | Semi-Annually Return up to | 7.65 % | Annually Return up to | 7.75 % | Required Documents | Copy of ID / Passport with simplest procedures | Other Features | Maximum account balance 1 Million EGP | Maximum daily limit for debit transactions (cash withdrawal – outward remittances – accounting debit, etc.) 90,000 EGP | Maximum monthly limit for debit transactions (cash withdrawal – outward remittances – accounting debit, etc.) 300,000 EGP | Free life insurance for the customer | Insurance is available starting from the month following the account opening date on the lowest credit balance during the month, with a minimum of EGP 5,000 and a maximum of EGP 100,000. | Insurance is paid according to the lowest credit balance during the month preceding the date of death. | Insurance is valid for customers aged from 15 to 60. | The customer:s age should not be less than 15 years and not more than 50 years at the time of starting the insurance. | Subscription to the Phone Cash Wallet Service free of (subscription fees – annual fees for a year from the date of subscription to the Service). | Investment Certificates 'A', 'B' and 'C' can be purchased by debiting the customer's account, to which the value of purchased certificate(s) at maturity/upon redemption as well as the relevant interest will be credited. | Interest accrues monthly on the lowest credit balance during the month which exceeds EGP 3000. Interest is credited to the account according to its payment frequency | Account opening fees: Free | Administration fees: Free | Debit card issuance fees: Free | Internet banking | Debit Card for Cash & Shopping | E-statement through El Ahly net/ El Ahly Mobile : free | Tiers / Interest Frequency | Monthly | Quarterly | Semi-Annually | Annually | Up to 3000 EGP | 0% | From 3001 to 100,000 | 7.25% | 7.30% | 7.35% | 7.45% | From 100,001 to 1 Million EGP | 7.50% | 7.60% | 7.65% | 7.75%
+
+Q064 [P064] إيه الحد الأدنى لاحتساب العائد على حساب توفير المستقبل؟
+Source: National Bank of Egypt - Al Mostakabal Saving
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226353%22%7D
+Evidence: Minimum amount for interest accrual | 3001
+
+Q065 [P065] إيه الحد الأقصى اليومي والشهري للمعاملات المدينة في حساب المستقبل؟
+Source: National Bank of Egypt - Al Mostakabal Saving
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226353%22%7D
+Evidence: Maximum daily limit for debit transactions (cash withdrawal – outward remittances – accounting debit, etc.) 90,000 EGP | Maximum monthly limit for debit transactions (cash withdrawal – outward remittances – accounting debit, etc.) 300,000 EGP
+
+Q066 [P066] إيه رسوم فتح وإدارة حساب المستقبل وإصدار بطاقة الخصم؟
+Source: National Bank of Egypt - Al Mostakabal Saving
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226353%22%7D
+Evidence: Account opening fees: Free | Administration fees: Free | Debit card issuance fees: Free
+
+Q067 [P067] إيه الحد الأدنى المعتاد لفتح حساب فايدة بلس؟ واذكر إعفاء الفتح الرقمي لو موجود في الصفحة.
+Source: National Bank of Egypt - Fayda Plus Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CurrentAccountsID%22%2C%22ProductID%22%3A%2218705%22%7D
+Evidence: National Bank of Egypt - Fayda Plus Account | Minimum amount for account opening | 10,000 EGP | Currency | EGP | Minimum balance for interest accrual | 50,000 EGP | Interest Calculation | Daily | Available Interest Frequencies | Monthly | Quarterly | Semi-Annually | Annually | Advantages | Chequebook | Internet banking | Flexibility in depositing / withdrawing to / from the account | Debit Card for Cash & Shopping | Interest Calculation & Benefits | Interest is calculated on the balance at the closing date of the previous business day with a deducted percentage from CONIA Index. | CONIA Index is the average overnight interest rate for interbank transactions, CONIA rate is published every business day on the Central Bank of Egypt's official website. | Enjoy exemption from account opening fees and minimum account opening requirements when you open your account through AL- Ahly net / AL Ahly mobile. | Required Documents | Copy of National ID card/passport. | Birth certificate for minors.
+
+Q068 [P068] إيه الحد الأدنى لاحتساب العائد على حساب فايدة بلس؟
+Source: National Bank of Egypt - Fayda Plus Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CurrentAccountsID%22%2C%22ProductID%22%3A%2218705%22%7D
+Evidence: Minimum balance for interest accrual | 50,000 EGP
+
+Q069 [P069] إزاي بيتحسب عائد حساب فايدة بلس، وإيه علاقته بمؤشر CONIA؟
+Source: National Bank of Egypt - Fayda Plus Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CurrentAccountsID%22%2C%22ProductID%22%3A%2218705%22%7D
+Evidence: Interest is calculated on the balance at the closing date of the previous business day with a deducted percentage from CONIA Index. | CONIA Index is the average overnight interest rate for interbank transactions, CONIA rate is published every business day on the Central Bank of Egypt's official website.
+
+Q070 [P070] إيه دوريات صرف العائد المتاحة لحساب فايدة بلس؟
+Source: National Bank of Egypt - Fayda Plus Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CurrentAccountsID%22%2C%22ProductID%22%3A%2218705%22%7D
+Evidence: Available Interest Frequencies | Monthly | Quarterly | Semi-Annually | Annually
+
+Q071 [P071] هل قرض السيارة محتاج ضامن؟
+Source: National Bank of Egypt - Auto Loan
+https://www.nbe.com.eg/NBE/E/#/EN/ProductCategory?inParams=%7B%22CategoryID%22%3A%22NewAutoLoanID%22%7D
+Evidence: No need for a guarantor.
+
+Q072 [P072] إيه أقصى قيمة لقرض السيارة للموظفين وأصحاب الأعمال، ولصفقات الشركات؟
+Source: National Bank of Egypt - Auto Loan
+https://www.nbe.com.eg/NBE/E/#/EN/ProductCategory?inParams=%7B%22CategoryID%22%3A%22NewAutoLoanID%22%7D
+Evidence: Loan amount up to EGP 3 mn. for employees, business owners/self-employed. | Financing up to 100% of the car price. | Flexible loan tenors ranging from 1 year to 7 years. | Competitive interest rates. | Special programs for corporate deals (group deals) with loan amounts up to EGP 5 mn.
+
+Q073 [P073] إيه مدد سداد قرض السيارة؟
+Source: National Bank of Egypt - Auto Loan
+https://www.nbe.com.eg/NBE/E/#/EN/ProductCategory?inParams=%7B%22CategoryID%22%3A%22NewAutoLoanID%22%7D
+Evidence: Flexible loan tenors ranging from 1 year to 7 years.
+
+Q074 [P074] إيه المستندات الأساسية المطلوبة من كل المتقدمين لقرض السيارة؟
+Source: National Bank of Egypt - Auto Loan
+https://www.nbe.com.eg/NBE/E/#/EN/ProductCategory?inParams=%7B%22CategoryID%22%3A%22NewAutoLoanID%22%7D
+Evidence: Basic required documents from all customers | Copy of valid National ID card. | Utility bill (as per the approved policy).
+
+Q075 [P075] إيه شروط السن للموظفين وأصحاب الأعمال في قرض السيارة؟
+Source: National Bank of Egypt - Auto Loan
+https://www.nbe.com.eg/NBE/E/#/EN/ProductCategory?inParams=%7B%22CategoryID%22%3A%22NewAutoLoanID%22%7D
+Evidence: Borrower's age shall be at least 21 years and shall not exceed 60 years at loan maturity (employees). | Borrower's age shall be at least 25 years and shall not exceed 65 years at loan maturity (business owners and self-employed).
+
+Q076 [P076] إيه المستندات المطلوبة لبطاقة ميزة مسبقة الدفع؟
+Source: National Bank of Egypt - NBE ' Meeza' Prepaid Card
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PrepaidCardsID%22%2C%22ProductID%22%3A%2216535%22%7D
+Evidence: Required documents: | National ID/Passort Copy only
+
+Q077 [P077] أقدم على بطاقة ميزة مسبقة الدفع منين؟
+Source: National Bank of Egypt - NBE ' Meeza' Prepaid Card
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PrepaidCardsID%22%2C%22ProductID%22%3A%2216535%22%7D
+Evidence: How to apply: | Please visit nearest NBE's branch
+
+Q078 [P078] أقدر أسحب كاش ببطاقة ميزة مسبقة الدفع من أي شبكات؟
+Source: National Bank of Egypt - NBE ' Meeza' Prepaid Card
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PrepaidCardsID%22%2C%22ProductID%22%3A%2216535%22%7D
+Evidence: Cash withdrawal: | Meeza card allows for cash withdrawal through NBE's network of ATMs or the local network 123.
+
+Q079 [P079] هل بطاقة ميزة مسبقة الدفع بتسمح بسداد المدفوعات الحكومية إلكترونيًا؟
+Source: National Bank of Egypt - NBE ' Meeza' Prepaid Card
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PrepaidCardsID%22%2C%22ProductID%22%3A%2216535%22%7D
+Evidence: Government payments: | NBE's "Meeza" prepaid card is the first local card that enables its holders to make governmental payments electronically in a convenient and safe manner.
+
+Q080 [P080] هل إصدار بطاقة الأهلي مسبقة الدفع محتاج فتح حساب أو إجراءات ائتمانية؟
+Source: National Bank of Egypt - NBE Prepaid Cards
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PrepaidCardsID%22%2C%22ProductID%22%3A%226323%22%7D
+Evidence: No need to open a bank account or undergo credit procedures;
+
+Q081 [P081] من سن كام ممكن إصدار بطاقة الأهلي مسبقة الدفع؟
+Source: National Bank of Egypt - NBE Prepaid Cards
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PrepaidCardsID%22%2C%22ProductID%22%3A%226323%22%7D
+Evidence: It can be issued to customers starting from 15 years old;
+
+Q082 [P082] هل بطاقة الأهلي مسبقة الدفع بتتسلم فورًا ولا لازم انتظار أيام؟
+Source: National Bank of Egypt - NBE Prepaid Cards
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PrepaidCardsID%22%2C%22ProductID%22%3A%226323%22%7D
+Evidence: The card is immediately issued and delivered without having to wait for several days;
+
+Q083 [P083] أعمل إيه لو بطاقة الأهلي مسبقة الدفع اتسرقت أو ضاعت؟
+Source: National Bank of Egypt - NBE Prepaid Cards
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PrepaidCardsID%22%2C%22ProductID%22%3A%226323%22%7D
+Evidence: In case the card is lost or stolen, you can easily protect your money via immediately requesting the deactivation of the card and applying for a replacement;
+
+Q084 [P084] عروض الأهلي للتقسيط بتطبق على أنهي نوع بطاقات؟
+Source: National Bank of Egypt - Ahly Installments
+https://www.nbe.com.eg/NBE/E/#/EN/ProductCategory?inParams=%7B%22CategoryID%22%3A%22installmentoffers%22%7D
+Evidence: Installment offers apply to all credit cards only.
+
+Q085 [P085] هل ينفع جمع عرض الأهلي للتقسيط مع خصم أو عرض بيع تاني؟
+Source: National Bank of Egypt - Ahly Installments
+https://www.nbe.com.eg/NBE/E/#/EN/ProductCategory?inParams=%7B%22CategoryID%22%3A%22installmentoffers%22%7D
+Evidence: Installment offers are not valid with any other sale or discount offers.
+
+Q086 [P086] هل البنك يقدر يعدّل أو يلغي عروض التقسيط بدون إخطار مسبق؟
+Source: National Bank of Egypt - Ahly Installments
+https://www.nbe.com.eg/NBE/E/#/EN/ProductCategory?inParams=%7B%22CategoryID%22%3A%22installmentoffers%22%7D
+Evidence: The Bank maintains the right to modify or cancel any or all of the offers without prior notice.
+
+Q087 [P087] إمتى لازم أبلغ الكاشير إني عايز أدفع بالتقسيط؟
+Source: National Bank of Egypt - Ahly Installments
+https://www.nbe.com.eg/NBE/E/#/EN/ProductCategory?inParams=%7B%22CategoryID%22%3A%22installmentoffers%22%7D
+Evidence: Please notify the cashier at any of the commercial stores attached that you wish to pay in installments before carrying out the transaction.
+
+Q088 [P088] هل الأهلي نت للأفراد بيدعم التحويل لمحافظ إلكترونية داخل مصر؟
+Source: National Bank of Egypt - Al Ahly Net - Retail
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%2250%22%2C%22ProductID%22%3A%2216537%22%7D
+Evidence: Transfer funds to e-wallets inside Egypt.
+
+Q089 [P089] هل ينفع شراء أو استرداد أو تعديل شهادات وودائع من الأهلي نت؟
+Source: National Bank of Egypt - Al Ahly Net - Retail
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%2250%22%2C%22ProductID%22%3A%2216537%22%7D
+Evidence: Purchase/redeem/ amend certificates and deposits.
+
+Q090 [P090] إيه خدمات بطاقات الخصم المتاحة على الأهلي نت للأفراد؟
+Source: National Bank of Egypt - Al Ahly Net - Retail
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%2250%22%2C%22ProductID%22%3A%2216537%22%7D
+Evidence: Use debit card services: | Activate new or renewed debit cards | Request a new PIN | Reset PIN | Issue or stop a new card
+
+Q091 [P091] هل الأهلي نت بيسمح بطلب تقرير I-Score وتنزيله PDF؟
+Source: National Bank of Egypt - Al Ahly Net - Retail
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%2250%22%2C%22ProductID%22%3A%2216537%22%7D
+Evidence: Request I-Score credit report inquiry and download it in PDF format.
+
+Q092 [P092] إيه البيانات الشخصية اللي ينفع أعدلها من الأهلي نت حسب الصفحة؟
+Source: National Bank of Egypt - Al Ahly Net - Retail
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%2250%22%2C%22ProductID%22%3A%2216537%22%7D
+Evidence: Edit personal information, such as e-mail and mailing address.
+
+Q093 [P093] هل حجز ميعاد الفرع متاح لغير عملاء البنك الأهلي؟
+Source: National Bank of Egypt - Branch Appointment Booking
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22selfservices%22%2C%22ProductID%22%3A%2218782%22%7D
+Evidence: The service enables all NBE or non-NBE customers to book an appointment through NBE's website.
+
+Q094 [P094] هل خدمة حجز ميعاد الفرع مجانية ومتاحة طول اليوم؟
+Source: National Bank of Egypt - Branch Appointment Booking
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22selfservices%22%2C%22ProductID%22%3A%2218782%22%7D
+Evidence: The service is free of charge and available 24/7.
+
+Q095 [P095] هل أقدر أحجز ميعاد فرع لنفس اليوم؟
+Source: National Bank of Egypt - Branch Appointment Booking
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22selfservices%22%2C%22ProductID%22%3A%2218782%22%7D
+Evidence: The customer cannot book an appointment for the same day.
+
+Q096 [P096] لازم أوصل الفرع قبل الميعاد المحجوز بقد إيه؟ وإيه آخر وقت للوصول؟
+Source: National Bank of Egypt - Branch Appointment Booking
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22selfservices%22%2C%22ProductID%22%3A%2218782%22%7D
+Evidence: To check in, please show up at the branch at least one minute before the scheduled appointment and no later than 15 minutes.
+
+Q097 [P097] إزاي أختار فرع للحجز من غير ما أشارك موقعي الجغرافي؟
+Source: National Bank of Egypt - Branch Appointment Booking
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22selfservices%22%2C%22ProductID%22%3A%2218782%22%7D
+Evidence: If you want to choose a specific branch or you do not want to share your location through NBE's website, you can choose the region, the area then the branch which you want to visit from the available branches in the region and area. (Note: You can type the branch name directly after selecting the region and area), then click “Submit”.
+
+Q098 [P098] إمتى احتفالية عيد الفلاح حسب صفحة الشمول المالي؟
+Source: Financial Inclusion
+https://www.nbe.com.eg/NBE/E/#/EN/FinancialInclusion
+Evidence: Farmer’s Day (from 1 to 15 September)
+
+Q099 [P099] إمتى فعاليات اليوم العالمي للادخار حسب صفحة الشمول المالي؟
+Source: Financial Inclusion
+https://www.nbe.com.eg/NBE/E/#/EN/FinancialInclusion
+Evidence: World Savings Day (from 15 to 31 October)
+
+Q100 [P100] إمتى فعاليات اليوم العالمي لذوي الهمم حسب صفحة الشمول المالي؟
+Source: Financial Inclusion
+https://www.nbe.com.eg/NBE/E/#/EN/FinancialInclusion
+Evidence: International Day for People with Disabilities (from 1 to 15 December)
+
+English questions
+
+Q101 [P001] What is a current account?
+Source: Accounts FAQs
+https://www.nbe.com.eg/NBE/E/#/EN/AccountsFAQs
+Evidence: Current accounts are demand deposits that provide accessible and unconditional cash deposit/ withdrawal into/from the account at any time.
+
+Q102 [P002] Who is eligible to open a current account?
+Source: Accounts FAQs
+https://www.nbe.com.eg/NBE/E/#/EN/AccountsFAQs
+Evidence: Who are the persons entitled to open a current account? | Natural and legal persons.
+
+Q103 [P003] What are the local-currency minimum opening amounts for individual and corporate current accounts?
+Source: Accounts FAQs
+https://www.nbe.com.eg/NBE/E/#/EN/AccountsFAQs
+Evidence: Minimum limit for account opening in local currency: EGP 2500 (individual) and EGP 5,000 (corporate)
+
+Q104 [P004] Is proof of income source required to open a current account?
+Source: Accounts FAQs
+https://www.nbe.com.eg/NBE/E/#/EN/AccountsFAQs
+Evidence: Is it necessary to submit a proof of income source upon opening a current account? | Yes, it is necessary to submit a proof of income source as per the decision of the Central Bank of Egypt.
+
+Q105 [P005] Can I order a cheque book linked to a current account?
+Source: Accounts FAQs
+https://www.nbe.com.eg/NBE/E/#/EN/AccountsFAQs
+Evidence: Is it allowed to order a cheque book linked to the current account? | Yes, you may order a cheque book linked to the account as per the applicable procedures.
+
+Q106 [P006] What details are used to receive remittances into a current account?
+Source: Accounts FAQs
+https://www.nbe.com.eg/NBE/E/#/EN/AccountsFAQs
+Evidence: You may receive remittances on the account via the account number and the SWIFT code of the branch holding the account.
+
+Q107 [P007] When was NBE established, and what was its initial capital?
+Source: About Us
+https://www.nbe.com.eg/NBE/E/#/EN/AboutUS
+Evidence: The National Bank of Egypt (NBE) was established on the 25th of June 1898, as an Egyptian joint stock company, with a capital of GBP 1 mn.
+
+Q108 [P008] Until which year did NBE perform central bank functions?
+Source: About Us
+https://www.nbe.com.eg/NBE/E/#/EN/AboutUS
+Evidence: It was the first bank to issue banknotes in Egypt, as it assumed the functions of the central bank until 1960.
+
+Q109 [P009] From which date did NBE continue purely as a commercial bank?
+Source: About Us
+https://www.nbe.com.eg/NBE/E/#/EN/AboutUS
+Evidence: As of January 1, 1961, NBE continued to act purely as a commercial bank, becoming the oldest commercial bank in Egypt.
+
+Q110 [P010] What were NBE’s deposit and loan market shares in December 2024?
+Source: About Us
+https://www.nbe.com.eg/NBE/E/#/EN/AboutUS
+Evidence: In December 2024, NBE commanded a market share of 36.8% in terms of deposits and 47.5% in terms of loans.
+
+Q111 [P011] What is the maximum credit limit for Visa Infinite? Distinguish secured and unsecured limits if listed.
+Source: National Bank of Egypt - Visa Infinite
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2218703%22%7D
+Evidence: Maximum Credit Limit | 3,000,000 | EGP (Secured) | 1,500,000 | EGP (Unsecured)
+
+Q112 [P012] What is the grace period for Visa Infinite, and which transactions does it cover?
+Source: National Bank of Egypt - Visa Infinite
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2218703%22%7D
+Evidence: Grace Period | up to 57 days | for purchases only
+
+Q113 [P013] What supplementary card fees or fee waivers are listed for Visa Infinite?
+Source: National Bank of Egypt - Visa Infinite
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2218703%22%7D
+Evidence: Additional Card Fees | 1000
+
+Q114 [P014] How many Ahly Points does Visa Infinite earn per Egyptian pound spent on purchases?
+Source: National Bank of Egypt - Visa Infinite
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2218703%22%7D
+Evidence: AlAhly Points Program | Gains 2 points for each Egyptian pound spent in Purchases
+
+Q115 [P015] What is the maximum credit limit for Mastercard World Elite? Distinguish secured and unsecured limits if listed.
+Source: National Bank of Egypt - Mastercard World Elite
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2217670%22%7D
+Evidence: Maximum Credit Limit | 3,000,000 | EGP (Secured) | 1,500,000 | EGP (Unsecured)
+
+Q116 [P016] What is the grace period for Mastercard World Elite, and which transactions does it cover?
+Source: National Bank of Egypt - Mastercard World Elite
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2217670%22%7D
+Evidence: Grace Period | up to 57 days | for purchases only
+
+Q117 [P017] What supplementary card fees or fee waivers are listed for Mastercard World Elite?
+Source: National Bank of Egypt - Mastercard World Elite
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2217670%22%7D
+Evidence: Additional Card Fees | 1000
+
+Q118 [P018] How many Ahly Points does Mastercard World Elite earn per Egyptian pound spent on purchases?
+Source: National Bank of Egypt - Mastercard World Elite
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2217670%22%7D
+Evidence: AlAhly Points Program | Gains 2 points for each Egyptian pound spent in Purchases
+
+Q119 [P019] What is the maximum credit limit for Visa Platinum? Distinguish secured and unsecured limits if listed.
+Source: National Bank of Egypt - Visa Platinum
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%226321%22%7D
+Evidence: Maximum Credit Limit | 250,000 | EGP
+
+Q120 [P020] What is the grace period for Visa Platinum, and which transactions does it cover?
+Source: National Bank of Egypt - Visa Platinum
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%226321%22%7D
+Evidence: Grace Period | up to 57 days | for purchases only
+
+Q121 [P021] What supplementary card fees or fee waivers are listed for Visa Platinum?
+Source: National Bank of Egypt - Visa Platinum
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%226321%22%7D
+Evidence: Additional Card Fees | 2 Free
+
+Q122 [P022] How many Ahly Points does Visa Platinum earn per Egyptian pound spent on purchases?
+Source: National Bank of Egypt - Visa Platinum
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%226321%22%7D
+Evidence: AlAhly Points Program | Gains a point and a half for each Egyptian pound spent in Purchases
+
+Q123 [P023] What is the maximum credit limit for Mastercard Platinum? Distinguish secured and unsecured limits if listed.
+Source: National Bank of Egypt - Mastercard Platinum
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%226322%22%7D
+Evidence: Maximum Credit Limit | 250,000 | EGP
+
+Q124 [P024] What is the grace period for Mastercard Platinum, and which transactions does it cover?
+Source: National Bank of Egypt - Mastercard Platinum
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%226322%22%7D
+Evidence: Grace Period | up to 57 days | for purchases only
+
+Q125 [P025] What supplementary card fees or fee waivers are listed for Mastercard Platinum?
+Source: National Bank of Egypt - Mastercard Platinum
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%226322%22%7D
+Evidence: Additional Card Fees | 2 Free
+
+Q126 [P026] How many Ahly Points does Mastercard Platinum earn per Egyptian pound spent on purchases?
+Source: National Bank of Egypt - Mastercard Platinum
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%226322%22%7D
+Evidence: AlAhly Points Program | Gains a point and a half for each Egyptian pound spent in Purchases
+
+Q127 [P027] What is the maximum credit limit for Mastercard World? Distinguish secured and unsecured limits if listed.
+Source: National Bank of Egypt - Mastercard World
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2217669%22%7D
+Evidence: Maximum Credit Limit | 500,000 | EGP
+
+Q128 [P028] What is the grace period for Mastercard World, and which transactions does it cover?
+Source: National Bank of Egypt - Mastercard World
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2217669%22%7D
+Evidence: Grace Period | up to 57 days | for purchases only
+
+Q129 [P029] What supplementary card fees or fee waivers are listed for Mastercard World?
+Source: National Bank of Egypt - Mastercard World
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2217669%22%7D
+Evidence: Additional Card Fees | 1000
+
+Q130 [P030] How many Ahly Points does Mastercard World earn per Egyptian pound spent on purchases?
+Source: National Bank of Egypt - Mastercard World
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2217669%22%7D
+Evidence: AlAhly Points Program | Gains 1.75 points for each Egyptian pound spent in Purchases
+
+Q131 [P031] What is the maximum credit limit for Mastercard Titanium? Distinguish secured and unsecured limits if listed.
+Source: National Bank of Egypt - Mastercard Titanium
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2216583%22%7D
+Evidence: Maximum Credit Limit | 49,999 | EGP
+
+Q132 [P032] What is the grace period for Mastercard Titanium, and which transactions does it cover?
+Source: National Bank of Egypt - Mastercard Titanium
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2216583%22%7D
+Evidence: Grace Period | up to 55 days | for purchases only
+
+Q133 [P033] What supplementary card fees or fee waivers are listed for Mastercard Titanium?
+Source: National Bank of Egypt - Mastercard Titanium
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2216583%22%7D
+Evidence: Additional Card Fees | 1 Free
+
+Q134 [P034] How many Ahly Points does Mastercard Titanium earn per Egyptian pound spent on purchases?
+Source: National Bank of Egypt - Mastercard Titanium
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CreditCardsID%22%2C%22ProductID%22%3A%2216583%22%7D
+Evidence: AlAhly Points Program | Gains point for each Egyptian pound spent in Purchases
+
+Q135 [P035] What is the minimum purchase amount and denomination increment for the fixed-rate Platinum Certificate?
+Source: National Bank of Egypt - Platinum Certificate 3 Years
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2216643%22%7D
+Evidence: Minimum Amount | 1000 | EGP | and multiplies
+
+Q136 [P036] What waiting period applies before early redemption of the fixed-rate Platinum Certificate?
+Source: National Bank of Egypt - Platinum Certificate 3 Years
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2216643%22%7D
+Evidence: Redemption | Can't be redeemed before 6 months as of the business day following the date of purchase. | The certificate may be prematurely redeemed in accordance with the rules announced at NBE and It is fully redeemable at its maturity date with its nominal value.
+
+Q137 [P037] Can I borrow or obtain a credit card against the fixed-rate Platinum Certificate?
+Source: National Bank of Egypt - Platinum Certificate 3 Years
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2216643%22%7D
+Evidence: Borrowing | Borrow against these certificates from any NBE branch in accordance with the applicable instructions. | Credit cards can be issued against the certificate.
+
+Q138 [P038] When does interest start accruing on the fixed-rate Platinum Certificate?
+Source: National Bank of Egypt - Platinum Certificate 3 Years
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2216643%22%7D
+Evidence: Interest accrued as of the following business day of purchase.
+
+Q139 [P039] What is the minimum purchase amount and denomination increment for the Platinum Certificate with Monthly Step Down Interest?
+Source: National Bank of Egypt - Platinum Certificate With Monthly Step Down Interest
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2218780%22%7D
+Evidence: Minimum Amount | 1000 | EGP | and multiplies
+
+Q140 [P040] What waiting period applies before early redemption of the Platinum Certificate with Monthly Step Down Interest?
+Source: National Bank of Egypt - Platinum Certificate With Monthly Step Down Interest
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2218780%22%7D
+Evidence: Redemption | Can't be redeemed before 6 months as of the business day following the date of purchase. | The certificate may be prematurely redeemed in accordance with the rules announced at NBE and It is fully redeemable at its maturity date with its nominal value.
+
+Q141 [P041] Can I borrow or obtain a credit card against the Platinum Certificate with Monthly Step Down Interest?
+Source: National Bank of Egypt - Platinum Certificate With Monthly Step Down Interest
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2218780%22%7D
+Evidence: Borrowing | Borrow against these certificates from any NBE branch in accordance with the applicable instructions. | Credit cards can be issued against the certificate.
+
+Q142 [P042] When does interest start accruing on the Platinum Certificate with Monthly Step Down Interest?
+Source: National Bank of Egypt - Platinum Certificate With Monthly Step Down Interest
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2218780%22%7D
+Evidence: Interest accrued as of the following business day of purchase.
+
+Q143 [P043] What is the minimum purchase amount and denomination increment for the Platinum Certificate with Annual Step Down Interest?
+Source: National Bank of Egypt - Platinum Certificate With Annual Step Down Interest
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2218827%22%7D
+Evidence: Minimum Amount | 1000 | EGP | and multiplies
+
+Q144 [P044] What waiting period applies before early redemption of the Platinum Certificate with Annual Step Down Interest?
+Source: National Bank of Egypt - Platinum Certificate With Annual Step Down Interest
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2218827%22%7D
+Evidence: Redemption | Can't be redeemed before 6 months as of the business day following the date of purchase. | The certificate may be prematurely redeemed in accordance with the rules announced at NBE and It is fully redeemable at its maturity date with its nominal value.
+
+Q145 [P045] Can I borrow or obtain a credit card against the Platinum Certificate with Annual Step Down Interest?
+Source: National Bank of Egypt - Platinum Certificate With Annual Step Down Interest
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2218827%22%7D
+Evidence: Borrowing | Borrow against these certificates from any NBE branch in accordance with the applicable instructions. | Credit cards can be issued against the certificate.
+
+Q146 [P046] When does interest start accruing on the Platinum Certificate with Annual Step Down Interest?
+Source: National Bank of Egypt - Platinum Certificate With Annual Step Down Interest
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%2218827%22%7D
+Evidence: Interest accrued as of the following business day of purchase.
+
+Q147 [P047] What is the minimum purchase amount and denomination increment for the Five Years CD?
+Source: National Bank of Egypt - Five Years CD
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%226%22%7D
+Evidence: Minimum Amount | 1000 | EGP | and multiplies
+
+Q148 [P048] What waiting period applies before early redemption of the Five Years CD?
+Source: National Bank of Egypt - Five Years CD
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%226%22%7D
+Evidence: Redemption | The Certificate not be redeemed before 6 months from the date of its validity . | The certificate may be prematurely redeemed in accordance with the rules announced at NBE and It is fully redeemable at its maturity date with its nominal value.
+
+Q149 [P049] Can I borrow or obtain a credit card against the Five Years CD?
+Source: National Bank of Egypt - Five Years CD
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%226%22%7D
+Evidence: Borrowing | borrow against these certificates from any NBE branch in accordance with the applicable regulations. | Credit cards can be issued against the certificate.
+
+Q150 [P050] When does interest start accruing on the Five Years CD?
+Source: National Bank of Egypt - Five Years CD
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22LocalCertificatesID%22%2C%22ProductID%22%3A%226%22%7D
+Evidence: Interest accrued as of the following month of purchase month.
+
+Q151 [P051] What is the standard minimum opening balance for the regular Savings Account? Mention any digital-opening exemption stated on the page.
+Source: National Bank of Egypt - Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226204%22%7D
+Evidence: National Bank of Egypt - Saving Account | Features | Minimum amount for account opening | 5,000 | EGP | Minimum amount for interest accrual | 10,001 | Persons entitled to holding accounts | Egyptians | Foreigners | Minors (in their name under custody/guardianship/ Endownment) | Interest Rate | Monthly Return up to | 11.30% | Quarterly Return up to | 11.35% | Semi-Annually Return up to | 11.40% | Annually Return up to | 11.50% | Required Documents | Copy of ID card / Passport | Birth certificates for minors. | Other Features | Flexibility of interest disbursement. | Joint Accounts | Internet banking | Debit Card for Cash & Shopping | Enjoy exemption from account opening fees and minimum account opening requirements when you open your account through AL- Ahly net / AL Ahly mobile | Tiers / Interest Frequency | Monthly | Quarterly | Semi-Annually | Annually | Up to 10,000 | 0% | From 10,001 to 100,000EGP | 7.50% | 7.55% | 7.60% | 7.70% | From 100,001 to 500,000 EGP | 7.75% | 7.85% | 7.90% | 8.00% | From 500,001 to 2,000,000 EGP | 8.50% | 8.60% | 8.75% | 9% | From 2,000,001 to 5,000,000 EGP | 9.30% | 9.35% | 9.40% | 9.50% | From 5,000,001 to 10,000,000 EGP | 10.30% | 10.35% | 10.40% | 10.50% | From 10,000,001 to 20,000,000 EGP | 10.80% | 10.85% | 10.90% | 11.00% | More than 20 Million EGP
+
+Q152 [P052] What is the minimum balance for interest accrual on the regular Savings Account?
+Source: National Bank of Egypt - Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226204%22%7D
+Evidence: Minimum amount for interest accrual | 10,001
+
+Q153 [P053] What documents are required for the regular Savings Account, including documents for minors?
+Source: National Bank of Egypt - Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226204%22%7D
+Evidence: Required Documents | Copy of ID card / Passport | Birth certificates for minors.
+
+Q154 [P054] Who is eligible to open the regular Savings Account?
+Source: National Bank of Egypt - Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226204%22%7D
+Evidence: Persons entitled to holding accounts | Egyptians | Foreigners | Minors (in their name under custody/guardianship/ Endownment)
+
+Q155 [P055] What is the standard minimum opening balance for the Small Saving Account? Mention any digital-opening exemption stated on the page.
+Source: National Bank of Egypt - Small Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226259%22%7D
+Evidence: National Bank of Egypt - Small Saving Account | Features | Minimum amount for account opening | 1000 | EGP | Minimum amount for interest accrual | 3001 | Persons entitled to holding accounts | Egyptians | Minors (in their name under custody/guardianship/ Endownment) | Interest Rate | Annually up to | 8.75 % | Required Documents | Copy of ID card / Passport | Birth certificates for minors. | Other Features | Joint accounts are allowed (more than one account-holder). | Favourable interest rate for an amount up to EGP 30,000. | Internet Banking | Debit Card for cash and shopping | Enjoy exemption from account opening fees and minimum account opening requirements when you open your account through AL- Ahly net / AL Ahly mobile. | Tiers | Up to 3,000 EGP | 0% | From 3,001 to 30,000 EGP. | 8.75% | From 30,001 to 50,000 EGP. | 7.75% | From 50,001 to 100,000 EGP. | 7.00% | More than 100,000 EGP. | 6.50%
+
+Q156 [P056] What is the minimum balance for interest accrual on the Small Saving Account?
+Source: National Bank of Egypt - Small Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226259%22%7D
+Evidence: Minimum amount for interest accrual | 3001
+
+Q157 [P057] Does the Small Saving Account allow joint account holders?
+Source: National Bank of Egypt - Small Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226259%22%7D
+Evidence: Joint accounts are allowed (more than one account-holder).
+
+Q158 [P058] Up to what balance does the Small Saving Account offer a favourable interest rate?
+Source: National Bank of Egypt - Small Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226259%22%7D
+Evidence: Favourable interest rate for an amount up to EGP 30,000.
+
+Q159 [P059] What is the standard minimum opening balance for the Pension Saving Account? Mention any digital-opening exemption stated on the page.
+Source: National Bank of Egypt - Pension Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226352%22%7D
+Evidence: National Bank of Egypt - Pension Saving Account | Features | Minimum amount for account opening | 5000 | EGP | Minimum amount for interest accrual | 1000 | Persons entitled to holding accounts | Egyptians | Interest Rate | Monthly | 11.50 % | Required Documents | Copy of ID card / Passport | A letter from the employer addressed to the Bank indicating the amount of end of service benefits. | Other Features | Pension amount can be transferred to the account. | The maximum balance amount is one million EGP , or the value of end of service benefits, whichever is less. | Internet banking | Debit Card for Cash & Shopping
+
+Q160 [P060] What is the minimum balance for interest accrual on the Pension Saving Account?
+Source: National Bank of Egypt - Pension Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226352%22%7D
+Evidence: Minimum amount for interest accrual | 1000
+
+Q161 [P061] What documents are required for the Pension Saving Account?
+Source: National Bank of Egypt - Pension Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226352%22%7D
+Evidence: Required Documents | Copy of ID card / Passport | A letter from the employer addressed to the Bank indicating the amount of end of service benefits.
+
+Q162 [P062] What is the maximum Pension Saving Account balance, and how does it relate to end-of-service benefits?
+Source: National Bank of Egypt - Pension Saving Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226352%22%7D
+Evidence: The maximum balance amount is one million EGP , or the value of end of service benefits, whichever is less.
+
+Q163 [P063] What is the standard minimum opening balance for the Al Mostakabal Saving Account? Mention any digital-opening exemption stated on the page.
+Source: National Bank of Egypt - Al Mostakabal Saving
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226353%22%7D
+Evidence: National Bank of Egypt - Al Mostakabal Saving | Features | Minimum amount for account opening | No minimum required | Minimum amount for interest accrual | 3001 | Persons entitled to holding accounts | Starting from 15 year with no age limit | Interest Rate | Monthly Return up to | 7.50 % | Quarterly Return up to | 7.60 % | Semi-Annually Return up to | 7.65 % | Annually Return up to | 7.75 % | Required Documents | Copy of ID / Passport with simplest procedures | Other Features | Maximum account balance 1 Million EGP | Maximum daily limit for debit transactions (cash withdrawal – outward remittances – accounting debit, etc.) 90,000 EGP | Maximum monthly limit for debit transactions (cash withdrawal – outward remittances – accounting debit, etc.) 300,000 EGP | Free life insurance for the customer | Insurance is available starting from the month following the account opening date on the lowest credit balance during the month, with a minimum of EGP 5,000 and a maximum of EGP 100,000. | Insurance is paid according to the lowest credit balance during the month preceding the date of death. | Insurance is valid for customers aged from 15 to 60. | The customer:s age should not be less than 15 years and not more than 50 years at the time of starting the insurance. | Subscription to the Phone Cash Wallet Service free of (subscription fees – annual fees for a year from the date of subscription to the Service). | Investment Certificates 'A', 'B' and 'C' can be purchased by debiting the customer's account, to which the value of purchased certificate(s) at maturity/upon redemption as well as the relevant interest will be credited. | Interest accrues monthly on the lowest credit balance during the month which exceeds EGP 3000. Interest is credited to the account according to its payment frequency | Account opening fees: Free | Administration fees: Free | Debit card issuance fees: Free | Internet banking | Debit Card for Cash & Shopping | E-statement through El Ahly net/ El Ahly Mobile : free | Tiers / Interest Frequency | Monthly | Quarterly | Semi-Annually | Annually | Up to 3000 EGP | 0% | From 3001 to 100,000 | 7.25% | 7.30% | 7.35% | 7.45% | From 100,001 to 1 Million EGP | 7.50% | 7.60% | 7.65% | 7.75%
+
+Q164 [P064] What is the minimum balance for interest accrual on the Al Mostakabal Saving Account?
+Source: National Bank of Egypt - Al Mostakabal Saving
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226353%22%7D
+Evidence: Minimum amount for interest accrual | 3001
+
+Q165 [P065] What are the daily and monthly debit transaction limits for the Al Mostakabal Saving Account?
+Source: National Bank of Egypt - Al Mostakabal Saving
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226353%22%7D
+Evidence: Maximum daily limit for debit transactions (cash withdrawal – outward remittances – accounting debit, etc.) 90,000 EGP | Maximum monthly limit for debit transactions (cash withdrawal – outward remittances – accounting debit, etc.) 300,000 EGP
+
+Q166 [P066] What account-opening, administration, and debit-card issuance fees are listed for Al Mostakabal?
+Source: National Bank of Egypt - Al Mostakabal Saving
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PlatinumSavingLocalCurrency%22%2C%22ProductID%22%3A%226353%22%7D
+Evidence: Account opening fees: Free | Administration fees: Free | Debit card issuance fees: Free
+
+Q167 [P067] What is the standard minimum opening balance for the Fayda Plus Account? Mention any digital-opening exemption stated on the page.
+Source: National Bank of Egypt - Fayda Plus Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CurrentAccountsID%22%2C%22ProductID%22%3A%2218705%22%7D
+Evidence: National Bank of Egypt - Fayda Plus Account | Minimum amount for account opening | 10,000 EGP | Currency | EGP | Minimum balance for interest accrual | 50,000 EGP | Interest Calculation | Daily | Available Interest Frequencies | Monthly | Quarterly | Semi-Annually | Annually | Advantages | Chequebook | Internet banking | Flexibility in depositing / withdrawing to / from the account | Debit Card for Cash & Shopping | Interest Calculation & Benefits | Interest is calculated on the balance at the closing date of the previous business day with a deducted percentage from CONIA Index. | CONIA Index is the average overnight interest rate for interbank transactions, CONIA rate is published every business day on the Central Bank of Egypt's official website. | Enjoy exemption from account opening fees and minimum account opening requirements when you open your account through AL- Ahly net / AL Ahly mobile. | Required Documents | Copy of National ID card/passport. | Birth certificate for minors.
+
+Q168 [P068] What is the minimum balance for interest accrual on the Fayda Plus Account?
+Source: National Bank of Egypt - Fayda Plus Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CurrentAccountsID%22%2C%22ProductID%22%3A%2218705%22%7D
+Evidence: Minimum balance for interest accrual | 50,000 EGP
+
+Q169 [P069] How is Fayda Plus interest calculated, and how is it linked to CONIA?
+Source: National Bank of Egypt - Fayda Plus Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CurrentAccountsID%22%2C%22ProductID%22%3A%2218705%22%7D
+Evidence: Interest is calculated on the balance at the closing date of the previous business day with a deducted percentage from CONIA Index. | CONIA Index is the average overnight interest rate for interbank transactions, CONIA rate is published every business day on the Central Bank of Egypt's official website.
+
+Q170 [P070] Which interest payment frequencies are available for Fayda Plus?
+Source: National Bank of Egypt - Fayda Plus Account
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22CurrentAccountsID%22%2C%22ProductID%22%3A%2218705%22%7D
+Evidence: Available Interest Frequencies | Monthly | Quarterly | Semi-Annually | Annually
+
+Q171 [P071] Does the Auto Loan require a guarantor?
+Source: National Bank of Egypt - Auto Loan
+https://www.nbe.com.eg/NBE/E/#/EN/ProductCategory?inParams=%7B%22CategoryID%22%3A%22NewAutoLoanID%22%7D
+Evidence: No need for a guarantor.
+
+Q172 [P072] What are the Auto Loan maximum amounts for individuals and corporate group deals?
+Source: National Bank of Egypt - Auto Loan
+https://www.nbe.com.eg/NBE/E/#/EN/ProductCategory?inParams=%7B%22CategoryID%22%3A%22NewAutoLoanID%22%7D
+Evidence: Loan amount up to EGP 3 mn. for employees, business owners/self-employed. | Financing up to 100% of the car price. | Flexible loan tenors ranging from 1 year to 7 years. | Competitive interest rates. | Special programs for corporate deals (group deals) with loan amounts up to EGP 5 mn.
+
+Q173 [P073] What repayment tenors are available for the Auto Loan?
+Source: National Bank of Egypt - Auto Loan
+https://www.nbe.com.eg/NBE/E/#/EN/ProductCategory?inParams=%7B%22CategoryID%22%3A%22NewAutoLoanID%22%7D
+Evidence: Flexible loan tenors ranging from 1 year to 7 years.
+
+Q174 [P074] What basic documents are required from all Auto Loan applicants?
+Source: National Bank of Egypt - Auto Loan
+https://www.nbe.com.eg/NBE/E/#/EN/ProductCategory?inParams=%7B%22CategoryID%22%3A%22NewAutoLoanID%22%7D
+Evidence: Basic required documents from all customers | Copy of valid National ID card. | Utility bill (as per the approved policy).
+
+Q175 [P075] What age requirements apply to salaried and self-employed Auto Loan applicants?
+Source: National Bank of Egypt - Auto Loan
+https://www.nbe.com.eg/NBE/E/#/EN/ProductCategory?inParams=%7B%22CategoryID%22%3A%22NewAutoLoanID%22%7D
+Evidence: Borrower's age shall be at least 21 years and shall not exceed 60 years at loan maturity (employees). | Borrower's age shall be at least 25 years and shall not exceed 65 years at loan maturity (business owners and self-employed).
+
+Q176 [P076] What documents are required for the Meeza prepaid card?
+Source: National Bank of Egypt - NBE ' Meeza' Prepaid Card
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PrepaidCardsID%22%2C%22ProductID%22%3A%2216535%22%7D
+Evidence: Required documents: | National ID/Passort Copy only
+
+Q177 [P077] Where can I apply for the Meeza prepaid card?
+Source: National Bank of Egypt - NBE ' Meeza' Prepaid Card
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PrepaidCardsID%22%2C%22ProductID%22%3A%2216535%22%7D
+Evidence: How to apply: | Please visit nearest NBE's branch
+
+Q178 [P078] Which ATM networks support cash withdrawal with the Meeza prepaid card?
+Source: National Bank of Egypt - NBE ' Meeza' Prepaid Card
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PrepaidCardsID%22%2C%22ProductID%22%3A%2216535%22%7D
+Evidence: Cash withdrawal: | Meeza card allows for cash withdrawal through NBE's network of ATMs or the local network 123.
+
+Q179 [P079] Does the Meeza prepaid card support electronic government payments?
+Source: National Bank of Egypt - NBE ' Meeza' Prepaid Card
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PrepaidCardsID%22%2C%22ProductID%22%3A%2216535%22%7D
+Evidence: Government payments: | NBE's "Meeza" prepaid card is the first local card that enables its holders to make governmental payments electronically in a convenient and safe manner.
+
+Q180 [P080] Does an NBE prepaid card require a bank account or credit procedures?
+Source: National Bank of Egypt - NBE Prepaid Cards
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PrepaidCardsID%22%2C%22ProductID%22%3A%226323%22%7D
+Evidence: No need to open a bank account or undergo credit procedures;
+
+Q181 [P081] From what age can an NBE prepaid card be issued?
+Source: National Bank of Egypt - NBE Prepaid Cards
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PrepaidCardsID%22%2C%22ProductID%22%3A%226323%22%7D
+Evidence: It can be issued to customers starting from 15 years old;
+
+Q182 [P082] Is the NBE prepaid card issued immediately, or is there a multi-day wait?
+Source: National Bank of Egypt - NBE Prepaid Cards
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PrepaidCardsID%22%2C%22ProductID%22%3A%226323%22%7D
+Evidence: The card is immediately issued and delivered without having to wait for several days;
+
+Q183 [P083] What should I do if my NBE prepaid card is lost or stolen?
+Source: National Bank of Egypt - NBE Prepaid Cards
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22PrepaidCardsID%22%2C%22ProductID%22%3A%226323%22%7D
+Evidence: In case the card is lost or stolen, you can easily protect your money via immediately requesting the deactivation of the card and applying for a replacement;
+
+Q184 [P084] Which type of cards is eligible for Ahly Installments offers?
+Source: National Bank of Egypt - Ahly Installments
+https://www.nbe.com.eg/NBE/E/#/EN/ProductCategory?inParams=%7B%22CategoryID%22%3A%22installmentoffers%22%7D
+Evidence: Installment offers apply to all credit cards only.
+
+Q185 [P085] Can an Ahly Installments offer be combined with another sale or discount offer?
+Source: National Bank of Egypt - Ahly Installments
+https://www.nbe.com.eg/NBE/E/#/EN/ProductCategory?inParams=%7B%22CategoryID%22%3A%22installmentoffers%22%7D
+Evidence: Installment offers are not valid with any other sale or discount offers.
+
+Q186 [P086] Can NBE change or cancel installment offers without prior notice?
+Source: National Bank of Egypt - Ahly Installments
+https://www.nbe.com.eg/NBE/E/#/EN/ProductCategory?inParams=%7B%22CategoryID%22%3A%22installmentoffers%22%7D
+Evidence: The Bank maintains the right to modify or cancel any or all of the offers without prior notice.
+
+Q187 [P087] When should I tell the cashier that I want to pay in installments?
+Source: National Bank of Egypt - Ahly Installments
+https://www.nbe.com.eg/NBE/E/#/EN/ProductCategory?inParams=%7B%22CategoryID%22%3A%22installmentoffers%22%7D
+Evidence: Please notify the cashier at any of the commercial stores attached that you wish to pay in installments before carrying out the transaction.
+
+Q188 [P088] Does Al Ahly Net Retail support transfers to e-wallets inside Egypt?
+Source: National Bank of Egypt - Al Ahly Net - Retail
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%2250%22%2C%22ProductID%22%3A%2216537%22%7D
+Evidence: Transfer funds to e-wallets inside Egypt.
+
+Q189 [P089] Can certificates and deposits be purchased, redeemed, or amended through Al Ahly Net?
+Source: National Bank of Egypt - Al Ahly Net - Retail
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%2250%22%2C%22ProductID%22%3A%2216537%22%7D
+Evidence: Purchase/redeem/ amend certificates and deposits.
+
+Q190 [P090] Which debit card services are available through Al Ahly Net Retail?
+Source: National Bank of Egypt - Al Ahly Net - Retail
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%2250%22%2C%22ProductID%22%3A%2216537%22%7D
+Evidence: Use debit card services: | Activate new or renewed debit cards | Request a new PIN | Reset PIN | Issue or stop a new card
+
+Q191 [P091] Can I request an I-Score report and download it as a PDF through Al Ahly Net?
+Source: National Bank of Egypt - Al Ahly Net - Retail
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%2250%22%2C%22ProductID%22%3A%2216537%22%7D
+Evidence: Request I-Score credit report inquiry and download it in PDF format.
+
+Q192 [P092] Which personal details can be edited through Al Ahly Net according to the page?
+Source: National Bank of Egypt - Al Ahly Net - Retail
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%2250%22%2C%22ProductID%22%3A%2216537%22%7D
+Evidence: Edit personal information, such as e-mail and mailing address.
+
+Q193 [P093] Can non-NBE customers use the branch appointment booking service?
+Source: National Bank of Egypt - Branch Appointment Booking
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22selfservices%22%2C%22ProductID%22%3A%2218782%22%7D
+Evidence: The service enables all NBE or non-NBE customers to book an appointment through NBE's website.
+
+Q194 [P094] Is branch appointment booking free and available around the clock?
+Source: National Bank of Egypt - Branch Appointment Booking
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22selfservices%22%2C%22ProductID%22%3A%2218782%22%7D
+Evidence: The service is free of charge and available 24/7.
+
+Q195 [P095] Can I book a branch appointment for the same day?
+Source: National Bank of Egypt - Branch Appointment Booking
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22selfservices%22%2C%22ProductID%22%3A%2218782%22%7D
+Evidence: The customer cannot book an appointment for the same day.
+
+Q196 [P096] How early should I arrive for a booked branch appointment, and what is the latest allowed arrival?
+Source: National Bank of Egypt - Branch Appointment Booking
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22selfservices%22%2C%22ProductID%22%3A%2218782%22%7D
+Evidence: To check in, please show up at the branch at least one minute before the scheduled appointment and no later than 15 minutes.
+
+Q197 [P097] How can I choose a branch for an appointment without sharing my location?
+Source: National Bank of Egypt - Branch Appointment Booking
+https://www.nbe.com.eg/NBE/E/#/EN/ProductDetails?inParams=%7B%22CategoryID%22%3A%22selfservices%22%2C%22ProductID%22%3A%2218782%22%7D
+Evidence: If you want to choose a specific branch or you do not want to share your location through NBE's website, you can choose the region, the area then the branch which you want to visit from the available branches in the region and area. (Note: You can type the branch name directly after selecting the region and area), then click “Submit”.
+
+Q198 [P098] When is the Farmers’ Day celebration according to the Financial Inclusion page?
+Source: Financial Inclusion
+https://www.nbe.com.eg/NBE/E/#/EN/FinancialInclusion
+Evidence: Farmer’s Day (from 1 to 15 September)
+
+Q199 [P099] When are the World Savings Day events according to the Financial Inclusion page?
+Source: Financial Inclusion
+https://www.nbe.com.eg/NBE/E/#/EN/FinancialInclusion
+Evidence: World Savings Day (from 15 to 31 October)
+
+Q200 [P100] When are the International Day for People with Disabilities events according to the Financial Inclusion page?
+Source: Financial Inclusion
+https://www.nbe.com.eg/NBE/E/#/EN/FinancialInclusion
+Evidence: International Day for People with Disabilities (from 1 to 15 December)
