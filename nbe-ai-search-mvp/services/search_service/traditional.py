@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 
 from ingestion.lexical.bm25_index import BM25Index, IndexedChunk, get_bm25_index, tokenize_text
 from services.rag.language import detect_language
-from services.rag.relevance_gate import assess_evidence
+from services.rag.relevance_gate import assess_evidence, supported_evidence
 from services.search_service.keyword_rank import (
     EN_SPACING_ALIASES,
     apply_spacing_aliases,
@@ -632,11 +632,10 @@ class TraditionalSearchService:
 
         # Relevance gate: BM25 matches any indexed word, so "hamada cash" led
         # with cash-mentioning pages and "Banque Misr" with NBE pages. Judge the
-        # candidate pages before showing them (top window only — pagination
-        # keeps its established behaviour).
+        # candidate pages before showing them, including pagination requests.
         relevance_rejected = False
         abstention_reason: str | None = None
-        if candidates and offset == 0:
+        if candidates:
             verdict = assess_evidence(
                 query, [chunk for chunk, _ in candidates[: max(page_size, 1) * 2]]
             )
@@ -651,6 +650,9 @@ class TraditionalSearchService:
                 candidates = []
                 relevance_rejected = True
                 abstention_reason = verdict.abstention_reason
+            else:
+                supported = {id(chunk) for chunk in supported_evidence(query, [c for c, _ in candidates])}
+                candidates = [(chunk, score) for chunk, score in candidates if id(chunk) in supported]
 
         total = len(candidates)
         window = candidates[offset : offset + page_size]

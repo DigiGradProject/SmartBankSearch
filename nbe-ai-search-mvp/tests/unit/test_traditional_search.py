@@ -468,13 +468,13 @@ def test_service_rejects_non_http_urls():
 
 def test_service_fill_in_is_capped_at_one_window():
     primary = [
-        (IndexedChunk(chunk_id=f"p{i}", document_id=f"dp{i}", title=f"P{i}",
+        (IndexedChunk(chunk_id=f"p{i}", document_id=f"dp{i}", title=f"محتوى P{i}",
                       url=f"https://x.example/ar/{i}", language="ar", text="محتوى",
                       doc_type="product", category="c", is_stub=False, canonical_url_slug=""), 10.0 - i)
         for i in range(2)
     ]
     other = [
-        (IndexedChunk(chunk_id=f"o{i}", document_id=f"do{i}", title=f"O{i}",
+        (IndexedChunk(chunk_id=f"o{i}", document_id=f"do{i}", title=f"محتوى O{i}",
                       url=f"https://x.example/en/{i}", language="en", text="content",
                       doc_type="product", category="c", is_stub=False, canonical_url_slug=""), 10.0 - i)
         for i in range(25)

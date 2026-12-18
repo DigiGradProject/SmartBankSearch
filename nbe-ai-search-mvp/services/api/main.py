@@ -201,7 +201,7 @@ async def search(request: SearchRequest) -> SearchResponse:
                 abstention = "no_keyword_matches"
         guidance = None
         if not outcome.results:
-            if abstention in {"off_topic_query", "out_of_scope_bank"}:
+            if abstention in {"off_topic_query", "out_of_scope_bank", "ambiguous_query"}:
                 guidance = orchestrator._guidance_message(
                     request.query, outcome.language, suggestions, abstention
                 )
@@ -261,7 +261,7 @@ async def search(request: SearchRequest) -> SearchResponse:
         # the answer card / reason speak; otherwise the no-results message.
         if outcome.answer:
             guidance = None
-        elif abstention in {"off_topic_query", "out_of_scope_bank"}:
+        elif abstention in {"off_topic_query", "out_of_scope_bank", "ambiguous_query"}:
             guidance = orchestrator._guidance_message(
                 request.query, outcome.language, suggestions, abstention
             )
