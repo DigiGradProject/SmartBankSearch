@@ -103,6 +103,106 @@ def test_evidence_anywhere_in_the_pool_counts() -> None:
     assert verdict.coverage == 1.0
 
 
+@pytest.mark.parametrize(
+    'query,title,body',
+    [
+        ('plan mode', 'Installment offers', 'Installment plans. Our banking model serves customers.'),
+        ('silent mode', 'Mobile banking', 'Mobile banking uses a secure service model with silent notifications.'),
+        ('cash version', 'Cash services', 'Cash withdrawals need identity verification.'),
+        ('بطاقة خيالية', 'بطاقة ائتمان', 'بطاقة ائتمان وخدمات بنكية متاحة.'),
+    ],
+)
+def test_incidental_body_neighbours_do_not_establish_query_support(query, title, body):
+    assert not assess_evidence(query, [_chunk('p', title, body)]).relevant
+
+
+def test_different_pages_cannot_supply_separate_query_topics():
+    pool = [_chunk('a', 'Cloud technology', 'Cloud infrastructure.'),
+            _chunk('b', 'Backup services', 'Backup records.')]
+    assert not assess_evidence('cloud backup', pool).relevant
+
+
+def test_chunks_from_the_same_page_can_support_a_topic_together():
+    first = _chunk('a', 'Account services', 'Cash withdrawals.')
+    second = _chunk('b', 'Account services', 'Daily limits apply.')
+    second.url = first.url
+    assert assess_evidence('cash withdrawal limits', [first, second]).relevant
+
+
+def test_short_query_does_not_ignore_unknown_product_qualifier():
+    assert not assess_evidence('unicorn cash account', [
+        _chunk('a', 'Cash account', 'Cash accounts are available.')
+    ]).relevant
+
+
+def test_title_typos_keep_working_without_body_fuzzy_matches():
+    assert assess_evidence('currnet accunt', [
+        _chunk('a', 'Current Account', 'Deposits and withdrawals.')
+    ]).relevant
+
+
+def test_arabic_term_is_not_matched_inside_a_longer_unrelated_word():
+    assert not assess_evidence('علم', [_chunk('a', 'خدمات', 'الاستعلام عن الحساب')]).relevant
+
+
+@pytest.mark.parametrize('query,body', [
+    ('USD exchange rate', 'US DOLLAR exchange rates.'),
+    ('euro exchange rate', 'EUR exchange rates.'),
+    ('GBP exchange rate', 'POUND STERLING exchange rates.'),
+    ('EGP account', 'Egyptian pound account.'),
+])
+def test_currency_codes_and_names_are_equivalent(query, body):
+    assert assess_evidence(query, [_chunk('a', 'Bank services', body)]).relevant
+
+
+@pytest.mark.parametrize('query,title,body', [
+    ('عيد', 'الشمول المالي', 'احتفالية عيد الفلاح من 1 إلى 15 سبتمبر.'),
+    ('i need a coffee', 'Monthly offers', 'Coffee is available at participating merchants.'),
+    ('anniversary', 'About us', 'The annual anniversary celebration took place.'),
+])
+def test_generic_body_only_topic_requests_clarification(query, title, body):
+    verdict = assess_evidence(query, [_chunk('a', title, body)])
+    assert not verdict.relevant
+    assert verdict.abstention_reason == 'ambiguous_query'
+
+
+def test_specific_event_query_can_use_body_evidence():
+    assert assess_evidence('عيد الفلاح', [
+        _chunk('a', 'الشمول المالي', 'احتفالية عيد الفلاح من 1 إلى 15 سبتمبر.')
+    ]).relevant
+
+
+def test_hybrid_filters_unrelated_pages_before_pagination():
+    service = HybridPageSearchService(
+        vector_store=_FakeStore([
+            _chunk('a', 'Cash services', 'Cash deposit services are available.'),
+            _chunk('b', 'Card offers', 'Card discounts and purchases.'),
+        ]),
+        bm25_disabled=True,
+        reranker=_PassThroughReranker(),
+    )
+    first = service.search('cash deposit', 'en', limit=1)
+    second = service.search('cash deposit', 'en', limit=1, offset=1)
+    assert [page.title for page in first.results] == ['Cash services']
+    assert first.total == second.total == 1
+    assert second.results == []
+
+
+def test_traditional_filters_unrelated_pages_before_pagination(monkeypatch):
+    # This fake index has one language partition; avoid asking it for a
+    # second partition (which would return the same synthetic pages twice).
+    monkeypatch.setattr(settings, 'keyword_fill_min_results', 0)
+    index = _FakeBM25([
+        _indexed('a', 'Cash services', 'Cash deposit services are available.'),
+        _indexed('b', 'Card offers', 'Card discounts and purchases.'),
+    ])
+    first = TraditionalSearchService(bm25_index=index).search('cash deposit', 'en', limit=1)
+    second = TraditionalSearchService(bm25_index=index).search('cash deposit', 'en', limit=1, offset=1)
+    assert [page.title for page in first.results] == ['Cash services']
+    assert first.total == second.total == 1
+    assert second.results == []
+
+
 # ---------------------------------------------------------------------------
 # Real queries must keep answering
 # ---------------------------------------------------------------------------
@@ -202,7 +302,8 @@ class _RecordingLLM:
         return "### Answer\n\nsomething", 0.78
 
 
-def test_hybrid_off_topic_query_gets_no_answer_and_no_pages() -> None:
+@pytest.mark.parametrize('offset', [0, 1, 5])
+def test_hybrid_off_topic_query_gets_no_answer_and_no_pages(offset) -> None:
     llm = _RecordingLLM()
     service = HybridPageSearchService(
         vector_store=_FakeStore(_nbe_cash_pool()),
@@ -210,7 +311,7 @@ def test_hybrid_off_topic_query_gets_no_answer_and_no_pages() -> None:
         reranker=_PassThroughReranker(),
         llm_service=llm,
     )
-    outcome = asyncio.run(service.search_with_answer("hamada cash", "en", limit=5))
+    outcome = asyncio.run(service.search_with_answer("hamada cash", "en", limit=5, offset=offset))
     assert outcome.answer is None
     assert outcome.citations == []
     assert outcome.results == []
@@ -263,11 +364,12 @@ def _indexed(cid: str, title: str, text: str) -> IndexedChunk:
     )
 
 
-def test_traditional_off_topic_query_returns_no_pages() -> None:
+@pytest.mark.parametrize('offset', [0, 1, 5])
+def test_traditional_off_topic_query_returns_no_pages(offset) -> None:
     index = _FakeBM25(
         [_indexed("cash", "National Bank of Egypt - Cash Services", "Cash deposit services.")]
     )
-    outcome = TraditionalSearchService(bm25_index=index).search("hamada cash", "en", limit=5)
+    outcome = TraditionalSearchService(bm25_index=index).search("hamada cash", "en", limit=5, offset=offset)
     assert outcome.results == []
     assert outcome.total == 0
     assert outcome.relevance_rejected is True

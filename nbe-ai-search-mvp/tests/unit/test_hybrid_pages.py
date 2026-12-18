@@ -257,8 +257,8 @@ def _service(dense: list[RetrievedChunk], bm25_hits: list[tuple[IndexedChunk, fl
 
 def test_service_returns_results_and_contract_fields():
     svc = _service(
-        [_dense("a", "Page A", 0.9), _dense("b", "Page B", 0.2)],
-        [(_indexed("a", "Page A", 5.0), 5.0), (_indexed("b", "Page B", 1.0), 1.0)],
+        [_dense("a", "Credit cards A", 0.9), _dense("b", "Credit cards B", 0.2)],
+        [(_indexed("a", "Credit cards A", 5.0), 5.0), (_indexed("b", "Credit cards B", 1.0), 1.0)],
     )
     outcome = svc.search("credit cards", "en", limit=5)
     assert outcome.effective_query
@@ -285,7 +285,7 @@ def test_service_reranker_failure_falls_back():
 
 def test_service_bm25_unavailable_dense_only():
     service = HybridPageSearchService(
-        vector_store=_FakeVectorStore([_dense("a", "Dense hit", 0.9)]),
+        vector_store=_FakeVectorStore([_dense("a", "Dense loan hit", 0.9)]),
         bm25_index=None,
         reranker=_FakeReranker(),
         bm25_disabled=True,  # deliberate dense-only configuration
@@ -293,7 +293,7 @@ def test_service_bm25_unavailable_dense_only():
     outcome = service.search("loan", "en", limit=5)
     assert outcome.bm25_available is False
     assert outcome.results
-    assert outcome.results[0].title == "Dense hit"
+    assert outcome.results[0].title == "Dense loan hit"
 
 
 def test_service_empty_channels_returns_empty_outcome():
@@ -409,8 +409,8 @@ def _rag_service(llm=None, builder=None, dense=None):
     return HybridPageSearchService(
         vector_store=_FakeVectorStore(
             dense or [
-                _dense("a", "Page A", 0.9, "platinum card features text"),
-                _dense("b", "Page B", 0.6, "more platinum text"),
+                _dense("a", "Platinum Page A", 0.9, "platinum card features text"),
+                _dense("b", "Platinum Page B", 0.6, "more platinum text"),
             ]
         ),
         bm25_index=_FakeBM25([]),
@@ -539,7 +539,7 @@ def test_search_with_answer_llm_failure_returns_pages():
     outcome = asyncio.run(svc.search_with_answer("platinum", "en", limit=5))
     assert outcome.answer is None
     assert outcome.generation_error is True
-    assert [r.title for r in outcome.results] == ["Page A", "Page B"]
+    assert [r.title for r in outcome.results] == ["Platinum Page A", "Platinum Page B"]
     assert outcome.total > 0
     assert outcome.total_ms is not None  # latency still tracked
 
@@ -644,3 +644,19 @@ def test_generate_with_model_accepts_call_scoped_timeout():
     sig = inspect.signature(LLMService._generate_with_model)
     assert "timeout" in sig.parameters
     assert sig.parameters["timeout"].kind is inspect.Parameter.KEYWORD_ONLY
+
+
+def test_relevant_pool_does_not_authorize_unrelated_cited_evidence():
+    from shared.schemas import Citation
+
+    llm = _FakeLLM()
+    builder = _FakeContextBuilder(citations=[Citation(title='Monthly offers', url='https://www.nbe.com.eg/EN/b')])
+    svc = _rag_service(llm=llm, builder=builder, dense=[
+        _dense('a', 'Platinum card', 0.9, 'Platinum card features.'),
+        _dense('b', 'Monthly offers', 0.8, 'Merchant discounts and promotions.'),
+    ])
+    outcome = asyncio.run(svc.search_with_answer('platinum', 'en'))
+    assert outcome.results
+    assert outcome.answer is None
+    assert outcome.citations == []
+    assert llm.calls == []
